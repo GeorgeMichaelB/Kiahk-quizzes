@@ -8,6 +8,7 @@ const store = require('./lib/store');
 const auth = require('./lib/auth');
 const backup = require('./lib/backup');
 const exporter = require('./lib/export');
+const linkPreview = require('./lib/link-preview');
 
 const DEV = process.argv.includes('--dev');
 const app = express();
@@ -312,36 +313,17 @@ app.use(
 );
 
 /* ---------------- link preview (WhatsApp, Facebook, Telegram …) ---------------- */
-const SITE_TITLE = 'Kiahk Quizzes · مسابقات شهر كيهك 🌟';
-const VERSE = '«أَنَّهُ وُلِدَ لَكُمُ الْيَوْمَ فِي مَدِينَةِ دَاوُدَ مُخَلِّصٌ هُوَ الْمَسِيحُ الرَّبُّ» (لوقا 2: 11)';
-const SITE_DESC = `${VERSE} 🎄 ادخل وحل مسابقة الأسبوع واعرف درجتك! Solve this week’s Kiahk quiz ⭐`;
-
-function escapeAttr(text) {
-  return String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-}
-
-/** The web address people reach the app on. Set PUBLIC_URL (e.g. https://kiahk.example.com) to fix it. */
-function siteOrigin(req) {
-  if (process.env.PUBLIC_URL) return process.env.PUBLIC_URL.replace(/\/+$/, '');
-  return `${req.protocol}://${req.get('host')}`;
-}
-
-/** Fill the __OG_*__ placeholders in index.html, so a shared link shows the picture, title and verse. */
 function withLinkPreview(html, req) {
-  const origin = siteOrigin(req);
-  let title = SITE_TITLE;
+  // Already filled in at build time (PUBLIC_URL or Vercel set): nothing left to do.
+  if (!html.includes('__OG_')) return html;
+  let title = linkPreview.SITE_TITLE;
   const m = /^\/week\/([1-4])\/?$/.exec(req.path);
   if (m) {
     const week = store.getContent().weeks[m[1]];
     if (week && week.enabled && week.title) title = `${week.title} · مسابقات كيهك 🌟`;
   }
-  const values = {
-    __OG_TITLE__: title,
-    __OG_DESC__: SITE_DESC,
-    __OG_URL__: origin + req.path,
-    __OG_IMAGE__: `${origin}/og-image.jpg?v=1`,
-  };
-  return html.replace(/__OG_[A-Z]+__/g, (key) => escapeAttr(values[key] ?? ''));
+  const origin = linkPreview.originFromEnv() || `${req.protocol}://${req.get('host')}`;
+  return linkPreview.fillPreview(html, { origin, path: req.path, title });
 }
 
 /* ---------------- the React app ---------------- */

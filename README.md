@@ -97,7 +97,7 @@ data/                created automatically: quizzes, responses, pictures, backup
 
 ## Putting it online
 
-This app has a server part (it saves answers, signs in the admin and keeps backups), so it **cannot** run on GitHub Pages, Netlify or Vercel static hosting: those only serve plain files.
+This app has a server part (it saves answers, signs in the admin and keeps backups), so it **cannot** run on GitHub Pages, Netlify or Vercel: those only serve plain files (Vercel also has no disk that keeps files). On Vercel you will see the pages and the WhatsApp preview, but the weeks will not load, the admin cannot sign in and answers cannot be saved.
 Use a host that runs Node.js **and has a persistent disk**. Without the disk, the answers would be wiped whenever the server restarts.
 
 - **Render:** create a *Web Service* from this repo. Build command `npm install && npm run build`, start command `node server.js`. Add a **Disk** (for example 1 GB) mounted at `/var/data` and set `DATA_DIR=/var/data`. Free Render services have no disk, so this needs a paid plan.
@@ -110,4 +110,5 @@ When the link is sent on WhatsApp, Facebook or Telegram, it shows a preview with
 A link to an open week (for example `/week/2`) shows that week's quiz title.
 
 - The preview only appears for a link that is **online with HTTPS**. WhatsApp cannot see `localhost` or a `192.168.x.x` address on your Wi-Fi.
-- WhatsApp remembers a preview for a while. If you change the picture, change `?v=1` in `server.js` to `?v=2` so it is fetched again.
+- WhatsApp remembers a preview for a while. If you change the picture, raise `IMAGE_VERSION` in `lib/link-preview.js` so it is fetched again.
+- On Vercel the preview is written into the page while building, using the project's production address. To use your own domain, set `PUBLIC_URL` in Vercel → Settings → Environment Variables and redeploy.
