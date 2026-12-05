@@ -1,9 +1,8 @@
 /* Admin side: sign-in, week switches, classes, quiz builder, responses/export and backups. */
 (function () {
-  const { h, starSvg, smallStarSvg, buildSky, buildGarland, toast } = window.Decor;
+  const { h, clay, buildSky, toast, ICONS } = window.Decor;
   const app = document.getElementById('app');
   buildSky();
-  buildGarland(document.getElementById('garland'));
 
   let content = null;
   const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, '0')).join('');
@@ -54,7 +53,7 @@
     app.replaceChildren(
       h('div.admin-page', null,
         h('div.login-box', null,
-          h('div.star-wrap', null, h('div.star-halo'), h('div', { html: starSvg('star-svg') })),
+          h('div.login-art', { html: clay('star') }),
           h('div.card.head', null, h('h1', null, 'Admin sign in'), form)
         )
       )
@@ -78,7 +77,7 @@
 
   function adminBar(extra) {
     return h('div.admin-bar', null,
-      h('span', { html: smallStarSvg('mini-star') }),
+      h('span.mini-star', { html: clay('star') }),
       h('span.brand', null, 'Kiahk Quizzes · Admin'),
       h('span.spacer'),
       extra,

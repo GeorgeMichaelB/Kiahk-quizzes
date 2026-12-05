@@ -1,10 +1,10 @@
 # Kiahk Quizzes · مسابقات كيهك
 
-A colourful, Christmas-style quiz website for the four weeks of Kiahk, built like Google Forms.
+A colourful, phone-first, Christmas-style quiz website (soft 3D clay look on a mint background) for the four weeks of Kiahk, built like Google Forms.
 
-- **Home screen:** a glowing Star of Bethlehem and four Christmas ornaments (Week 1–4). Closed weeks are grey and locked.
+- **Home screen:** a snowy winding road with four stops (Week 1–4) leading up to a glowing Star of Bethlehem. Closed weeks are grey and locked.
 - **Students:** open an enabled week, type their **name** and choose their **class** (both required), answer page by page, then see their **mark and the correct answers**.
-- **Admin** (small ⚙ icon at the top right): sign in, open or close each week, build each week's quiz, manage class names, see responses, export to **Excel / CSV**, and download backups.
+- **Admin** (the ⚙ button at the top right of the home screen): sign in, open or close each week, build each week's quiz, manage class names, see responses, export to **Excel / CSV**, and download backups.
 
 ## Admin account
 
