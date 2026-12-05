@@ -29,7 +29,9 @@ To change them, set `ADMIN_USERNAME` and `ADMIN_PASSWORD` on the server. Only th
 
 ## How the data is kept safe
 
-All data lives in the `data/` folder (or wherever `DATA_DIR` points):
+On **Vercel** everything is kept in a Postgres database (see *Putting it online*). There, the database itself refuses to change or delete submitted answers and pictures, so not even a bug can erase them. The same 30 daily backups are kept in the database.
+
+On your own computer or server, all data lives in the `data/` folder (or wherever `DATA_DIR` points):
 
 | File | What it holds |
 |---|---|
@@ -73,15 +75,18 @@ npm start        # builds the React app, then serves it on http://localhost:3000
 ### Project layout
 
 ```
-server.js            the Node.js server (API, admin sign-in, uploads, exports)
-lib/                 storage, backups, sign-in, Excel/CSV export
+server.js            runs the app as a normal Node.js server (npm run dev / npm start)
+api/index.js         runs the same API as a Vercel function
+lib/app.js           the API: quizzes, grading, admin sign-in, uploads, exports, backups
+lib/storage/         where data is kept: files (file.js) or a Postgres database (postgres.js)
+lib/                 backups, sign-in, Excel/CSV export, link preview
 src/                 the React app
   pages/Home.jsx       the road to the star (home screen)
   pages/Quiz.jsx       welcome → questions → result
   pages/admin/         sign-in, weeks, classes, responses, backups, quiz builder
   components/          clay Christmas art, the road map, snow, icons
   styles/              the CSS
-public/              favicon
+public/              favicon, WhatsApp preview picture
 data/                created automatically: quizzes, responses, pictures, backups (never commit it)
 ```
 
@@ -91,18 +96,34 @@ data/                created automatically: quizzes, responses, pictures, backup
 |---|---|
 | `PORT` | `3000` |
 | `DATA_DIR` | `./data` |
+| `DATABASE_URL` (or `POSTGRES_URL`) | none. When set, data is kept in this Postgres database instead of `DATA_DIR`. |
 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | see above |
 | `BACKUP_TIMEZONE` | `Africa/Cairo` (decides when a new day's backup starts) |
 | `PUBLIC_URL` | worked out from each request (the site's address, e.g. `https://kiahk.example.com`, used in link previews) |
 
 ## Putting it online
 
-This app has a server part (it saves answers, signs in the admin and keeps backups), so it **cannot** run on GitHub Pages, Netlify or Vercel: those only serve plain files (Vercel also has no disk that keeps files). On Vercel you will see the pages and the WhatsApp preview, but the weeks will not load, the admin cannot sign in and answers cannot be saved.
-Use a host that runs Node.js **and has a persistent disk**. Without the disk, the answers would be wiped whenever the server restarts.
+### Free: Vercel + a free Neon database (recommended)
 
-- **Render:** create a *Web Service* from this repo. Build command `npm install && npm run build`, start command `node server.js`. Add a **Disk** (for example 1 GB) mounted at `/var/data` and set `DATA_DIR=/var/data`. Free Render services have no disk, so this needs a paid plan.
-- **Railway:** deploy from GitHub with the same build and start commands, add a **Volume** mounted at `/data`, and set `DATA_DIR=/data`.
+Vercel shows the pages and runs the API as a function. The data goes into a free Neon Postgres database, because Vercel has no disk that keeps files.
+
+1. Import this GitHub repo in Vercel (Add New → Project). The settings come from `vercel.json`, so don't change anything. Click **Deploy**.
+2. In the project open **Storage** → **Create Database** → **Neon** (Serverless Postgres) → the free plan. Choose the region **Frankfurt (eu-central-1)**, the one closest to the Vercel functions (`fra1`). Connect it to the project for **all environments**.
+3. Open **Deployments**, click **⋯** on the latest one, then **Redeploy**, so the app picks up the database address.
+4. Open `https://<your-project>.vercel.app/admin` and sign in. The tables are created automatically the first time.
+
+Free-tier limits are far more than a church class needs (Neon: 0.5 GB). The first visit after a quiet period can take a second or two while the database wakes up.
+Until the database is connected, the site shows: "The database is not connected yet…".
+
+### Your own computer or a server with a disk
+
+With no `DATABASE_URL`, the app keeps its data in files. That needs a host that runs Node.js **and keeps files**:
+
+- **Render:** a *Web Service* with build command `npm install && npm run build`, start command `node server.js`, a **Disk** mounted at `/var/data` and `DATA_DIR=/var/data` (paid plan).
+- **Railway:** the same build and start commands, a **Volume** mounted at `/data`, and `DATA_DIR=/data`.
 - **Your own server / VPS:** `npm install && npm start` behind nginx with HTTPS, run with `pm2` or systemd.
+
+GitHub Pages and Netlify only serve plain files, so the app can't work there.
 
 ## Sharing the link on WhatsApp
 
