@@ -1,7 +1,9 @@
 /* The snowy winding road: Week 1 at the bottom → the Star of Bethlehem at the top. */
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Star, WeekArt } from './Art.jsx';
+import { Star, WeekArt, Santa, Snowman, Reindeer, DecoTreeGroup, CandyCaneGroup } from './Art.jsx';
 import { LockIcon } from './Icons.jsx';
+import { confetti } from '../lib/toast.jsx';
 
 /** Stop positions inside the 360×660 map. */
 export const STOPS = [
@@ -13,12 +15,14 @@ export const STOPS = [
 const STAR_AT = { x: 180, y: 78 };
 
 const TREES = [
-  [250, 610, 1.1], [300, 580, 0.8], [330, 625, 1], [200, 625, 0.7], [140, 640, 0.9],
-  [40, 490, 1], [90, 505, 0.75], [140, 490, 0.85], [40, 430, 0.7], [200, 470, 0.6],
-  [300, 380, 1.1], [330, 330, 0.8], [250, 360, 0.75], [325, 420, 0.7], [210, 340, 0.6],
-  [40, 280, 0.9], [95, 260, 1.05], [150, 280, 0.7], [30, 215, 0.7], [70, 175, 0.85],
-  [320, 120, 1], [290, 95, 0.75], [335, 175, 0.7], [30, 90, 0.8],
+  [240, 612, 1.1], [200, 640, 0.7], [140, 640, 0.9], [20, 640, 0.8],
+  [110, 515, 0.75], [150, 495, 0.85], [200, 470, 0.6],
+  [250, 360, 0.75], [210, 340, 0.6],
+  [30, 270, 0.75], [335, 190, 0.7], [30, 90, 0.8], [250, 40, 0.6],
 ];
+const DECO_TREES = [[55, 175, 1.2], [310, 140, 1.1], [125, 285, 1.0]];
+const CANES = [[230, 640, 1], [28, 345, 0.9], [338, 262, 0.9], [175, 560, 0.8]];
+const LIGHT_COLORS = ['#ff3b3b', '#ffcf33', '#22c55e', '#3b82f6'];
 const GIFTS = [[215, 590, 30], [150, 440, 26], [335, 500, 24], [180, 250, 26], [110, 120, 24], [310, 200, 22]];
 const SPARKLES = [[38, 6], [62, 4], [30, 16], [70, 15]];
 
@@ -53,23 +57,18 @@ function Scenery() {
       <circle className="map-glow" cx={STAR_AT.x} cy={STAR_AT.y} r="110" fill="url(#star-glow)" />
       <path d={road} fill="none" stroke="#2f3442" strokeWidth="26" strokeLinejoin="round" strokeLinecap="round" />
       <path d={road} fill="none" stroke="#454b5c" strokeWidth="20" strokeLinejoin="round" strokeLinecap="round" />
-      <path className="road-dash" d={road} fill="none" stroke="#fff" strokeWidth="2" strokeDasharray="7 7" strokeLinejoin="round" />
+      {LIGHT_COLORS.map((c, i) => (
+        <path key={c} className={'road-light l' + i} d={road} fill="none" stroke={c} strokeWidth="5" strokeLinecap="round"
+          strokeLinejoin="round" strokeDasharray="0 28" strokeDashoffset={-i * 7} />
+      ))}
       {TREES.map(([x, y, s], i) => (
         <use key={'t' + i} href="#tree" x={x - 20 * s} y={y - 44 * s} width={40 * s} height={48 * s} />
       ))}
       {GIFTS.map(([x, y, s], i) => (
         <use key={'g' + i} href="#mini-gift" x={x - s / 2} y={y - s} width={s} height={s} />
       ))}
-      <g transform="translate(318 560)">
-        <ellipse cx="0" cy="22" rx="14" ry="3" fill="#000" opacity="0.08" />
-        <circle cx="0" cy="10" r="12" fill="#fff" />
-        <circle cx="0" cy="-6" r="8.5" fill="#fff" />
-        <circle cx="-3" cy="-8" r="1.3" fill="#333" />
-        <circle cx="3" cy="-8" r="1.3" fill="#333" />
-        <path d="M0 -5 L7 -3.5 L0 -2.5Z" fill="#ff8a1f" />
-        <path d="M-8 -12 Q0 -24 8 -12Z" fill="#e53935" />
-        <circle cx="0" cy="-20" r="2.5" fill="#fff" />
-      </g>
+      {DECO_TREES.map(([x, y, s], i) => <DecoTreeGroup key={'d' + i} x={x} y={y} s={s} />)}
+      {CANES.map(([x, y, s], i) => <CandyCaneGroup key={'c' + i} x={x} y={y} s={s} />)}
     </svg>
   );
 }
@@ -98,16 +97,51 @@ function StopTile({ week }) {
   );
 }
 
+/** Characters you can tap: [component, feet x, feet y, width %, message]. */
+const FRIENDS = [
+  { id: 'santa', Comp: Santa, x: 300, y: 614, w: 25, say: 'Ho ho ho! 🎅 Good luck in this week’s quiz!' },
+  { id: 'snowman', Comp: Snowman, x: 50, y: 502, w: 18, say: 'Brrr! ⛄ Answer fast, I’m freezing!' },
+  { id: 'deer', Comp: Reindeer, x: 308, y: 378, w: 21, say: '🦌 Follow the lights to the star!' },
+];
+
+function Friend({ f, talking, onTap }) {
+  return (
+    <button
+      type="button"
+      className={'friend ' + f.id + (talking ? ' talking' : '')}
+      style={{ left: (f.x / 360) * 100 + '%', top: (f.y / 660) * 100 + '%', width: f.w + '%' }}
+      onClick={onTap}
+      aria-label={f.say}
+    >
+      <f.Comp />
+      {talking && <span className="bubble">{f.say}</span>}
+    </button>
+  );
+}
+
 export default function RoadMap({ weeks }) {
+  const [talking, setTalking] = useState(null);
+  useEffect(() => {
+    if (!talking) return;
+    const t = setTimeout(() => setTalking(null), 2600);
+    return () => clearTimeout(t);
+  }, [talking]);
+
   return (
     <div className="journey">
       <Scenery />
-      <div className="goal">
+      {FRIENDS.map((f) => (
+        <Friend key={f.id} f={f} talking={talking === f.id} onTap={() => setTalking(f.id)} />
+      ))}
+      <button type="button" className={'goal' + (talking === 'star' ? ' talking' : '')}
+        aria-label="The Star of Bethlehem"
+        onClick={() => { setTalking('star'); confetti(); }}>
         <Star />
-        <div className="tag">
+        <span className="tag">
           Bethlehem · <span lang="ar">بيت لحم</span>
-        </div>
-      </div>
+        </span>
+        {talking === 'star' && <span className="bubble">✨ Finish all 4 weeks to reach the star!</span>}
+      </button>
       {SPARKLES.map(([x, y], i) => (
         <i key={i} className="sparkle" style={{ left: x + '%', top: y + '%', animationDelay: i * 0.6 + 's' }} />
       ))}

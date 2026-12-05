@@ -13,16 +13,16 @@ export function starPoints(cx, cy, R, r, n = 5) {
   return pts.join(' ');
 }
 
-const Svg = ({ className, children }) => (
-  <svg className={'clay ' + (className || '')} viewBox="0 0 120 120" aria-hidden="true">
+const Svg = ({ className, children, viewBox = '0 0 120 120', ...rest }) => (
+  <svg className={'clay ' + (className || '')} viewBox={viewBox} aria-hidden="true" {...rest}>
     {children}
   </svg>
 );
 
-export function Star({ className }) {
+export function Star({ className, ...rest }) {
   const g = useGid();
   return (
-    <Svg className={className}>
+    <Svg className={className} {...rest}>
       <defs>
         <radialGradient id={g} cx="38%" cy="30%" r="75%">
           <stop offset="0" stopColor="#fff9d6" />
@@ -38,11 +38,11 @@ export function Star({ className }) {
   );
 }
 
-export function Gift({ className }) {
+export function Gift({ className, ...rest }) {
   const a = useGid() + 'a';
   const b = a + 'b';
   return (
-    <Svg className={className}>
+    <Svg className={className} {...rest}>
       <defs>
         <linearGradient id={a} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ff6b6b" /><stop offset="1" stopColor="#d92b2b" /></linearGradient>
         <linearGradient id={b} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#5fe08a" /><stop offset="1" stopColor="#1fa64f" /></linearGradient>
@@ -61,10 +61,10 @@ export function Gift({ className }) {
   );
 }
 
-export function Bell({ className }) {
+export function Bell({ className, ...rest }) {
   const a = useGid();
   return (
-    <Svg className={className}>
+    <Svg className={className} {...rest}>
       <defs>
         <radialGradient id={a} cx="35%" cy="30%" r="80%"><stop offset="0" stopColor="#fff3b0" /><stop offset="0.4" stopColor="#ffcf33" /><stop offset="1" stopColor="#e59400" /></radialGradient>
       </defs>
@@ -82,10 +82,10 @@ export function Bell({ className }) {
   );
 }
 
-export function Ornament({ className }) {
+export function Ornament({ className, ...rest }) {
   const a = useGid();
   return (
-    <Svg className={className}>
+    <Svg className={className} {...rest}>
       <defs>
         <radialGradient id={a} cx="35%" cy="32%" r="75%"><stop offset="0" stopColor="#b9d4ff" /><stop offset="0.45" stopColor="#5b8cff" /><stop offset="1" stopColor="#3550d6" /></radialGradient>
       </defs>
@@ -103,10 +103,10 @@ export function Ornament({ className }) {
   );
 }
 
-export function Stocking({ className }) {
+export function Stocking({ className, ...rest }) {
   const a = useGid();
   return (
-    <Svg className={className}>
+    <Svg className={className} {...rest}>
       <defs>
         <linearGradient id={a} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ff6b6b" /><stop offset="1" stopColor="#d32f2f" /></linearGradient>
       </defs>
@@ -132,3 +132,181 @@ export function WeekArt({ week, className }) {
 }
 
 export const AR_WEEK = ['الأسبوع الأول', 'الأسبوع الثاني', 'الأسبوع الثالث', 'الأسبوع الرابع'];
+
+/* ---------------- characters & extras ---------------- */
+
+export function Santa({ className, ...rest }) {
+  const a = useGid();
+  return (
+    <Svg className={className} {...rest}>
+      <defs>
+        <linearGradient id={a + 'r'} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ff6b6b" /><stop offset="1" stopColor="#d32f2f" /></linearGradient>
+        <radialGradient id={a + 's'} cx="35%" cy="30%" r="80%"><stop offset="0" stopColor="#d9a06a" /><stop offset="1" stopColor="#8a5428" /></radialGradient>
+      </defs>
+      <ellipse cx="60" cy="114" rx="36" ry="5" fill="#000" opacity="0.10" />
+      {/* sack */}
+      <ellipse cx="90" cy="86" rx="20" ry="23" fill={`url(#${a}s)`} />
+      <path d="M82 64 Q90 58 98 64 L94 68 Q90 66 86 68Z" fill="#7a4520" />
+      <rect x="78" y="74" width="9" height="9" rx="2" fill="#22b357" transform="rotate(-12 82 78)" />
+      <rect x="92" y="78" width="8" height="8" rx="2" fill="#ffcf33" transform="rotate(10 96 82)" />
+      {/* boots */}
+      <rect x="42" y="100" width="15" height="12" rx="5" fill="#2b2b33" />
+      <rect x="63" y="100" width="15" height="12" rx="5" fill="#2b2b33" />
+      {/* body */}
+      <rect x="34" y="62" width="52" height="44" rx="20" fill={`url(#${a}r)`} />
+      <rect x="34" y="97" width="52" height="9" rx="4.5" fill="#fff" />
+      <rect x="56" y="64" width="8" height="34" rx="3" fill="#fff" />
+      <rect x="34" y="83" width="52" height="7" fill="#2b2b33" />
+      <rect x="53.5" y="81" width="13" height="11" rx="2.5" fill="none" stroke="#ffcf33" strokeWidth="2.6" />
+      {/* left arm */}
+      <ellipse cx="35" cy="78" rx="7" ry="13" fill="#e53935" transform="rotate(12 35 78)" />
+      <circle cx="32" cy="91" r="5.5" fill="#fff" />
+      {/* waving arm */}
+      <g className="wave">
+        <ellipse cx="88" cy="58" rx="7" ry="13" fill="#e53935" transform="rotate(40 88 58)" />
+        <rect x="91" y="44" width="10" height="5" rx="2.5" fill="#fff" transform="rotate(40 96 46)" />
+        <circle cx="98" cy="42" r="5.5" fill="#fff" />
+      </g>
+      {/* head */}
+      <circle cx="60" cy="45" r="15" fill="#ffd7b5" />
+      <path d="M42 45 Q42 74 60 76 Q78 74 78 45 Q70 54 60 54 Q50 54 42 45Z" fill="#fff" />
+      <ellipse cx="54.5" cy="52" rx="6" ry="3" fill="#fff" />
+      <ellipse cx="65.5" cy="52" rx="6" ry="3" fill="#fff" />
+      <circle cx="60" cy="49" r="3.2" fill="#f4a582" />
+      <circle cx="54" cy="42" r="1.9" fill="#2b2b33" />
+      <circle cx="66" cy="42" r="1.9" fill="#2b2b33" />
+      <circle cx="50" cy="47" r="3" fill="#ff8a8a" opacity="0.55" />
+      <circle cx="70" cy="47" r="3" fill="#ff8a8a" opacity="0.55" />
+      {/* hat */}
+      <path d="M44 34 C46 16 66 8 80 18 C86 22 89 29 91 37 L85 37 C83 31 79 27 75 28 C78 31 77 34 76 34Z" fill={`url(#${a}r)`} />
+      <rect x="42" y="30" width="37" height="9" rx="4.5" fill="#fff" />
+      <circle cx="90" cy="39" r="5.5" fill="#fff" />
+      <ellipse cx="52" cy="22" rx="5" ry="2.5" fill="#fff" opacity="0.35" transform="rotate(-30 52 22)" />
+    </Svg>
+  );
+}
+
+export function Reindeer({ className, ...rest }) {
+  const a = useGid();
+  return (
+    <Svg className={className} {...rest}>
+      <defs>
+        <radialGradient id={a} cx="40%" cy="35%" r="80%"><stop offset="0" stopColor="#d6a275" /><stop offset="1" stopColor="#9a6236" /></radialGradient>
+      </defs>
+      <ellipse cx="62" cy="112" rx="34" ry="5" fill="#000" opacity="0.10" />
+      {/* legs */}
+      <rect x="42" y="78" width="8" height="30" rx="4" fill="#8a5428" />
+      <rect x="54" y="80" width="8" height="28" rx="4" fill="#7a4520" />
+      <rect x="74" y="80" width="8" height="28" rx="4" fill="#8a5428" />
+      <rect x="86" y="78" width="8" height="30" rx="4" fill="#7a4520" />
+      <rect x="41" y="104" width="10" height="5" rx="2" fill="#3b2a20" />
+      <rect x="85" y="104" width="10" height="5" rx="2" fill="#3b2a20" />
+      {/* body */}
+      <ellipse cx="68" cy="72" rx="32" ry="18" fill={`url(#${a})`} />
+      <ellipse cx="66" cy="78" rx="18" ry="8" fill="#f1d2b0" opacity="0.8" />
+      <circle cx="100" cy="64" r="5" fill="#fff" />
+      {/* neck + head */}
+      <path d="M38 70 Q34 52 40 40 L52 44 Q48 58 54 70Z" fill={`url(#${a})`} />
+      <ellipse cx="38" cy="38" rx="14" ry="11" fill={`url(#${a})`} />
+      <ellipse cx="26" cy="44" rx="9" ry="7" fill="#e7c09a" />
+      <circle className="nose" cx="19" cy="43" r="5" fill="#ff3b3b" />
+      <circle cx="17.5" cy="41.5" r="1.6" fill="#fff" opacity="0.8" />
+      <circle cx="36" cy="34" r="2.2" fill="#2b2b33" />
+      <circle cx="36.8" cy="33.2" r="0.7" fill="#fff" />
+      <ellipse cx="50" cy="30" rx="7" ry="3.5" fill="#b27a4a" transform="rotate(-25 50 30)" />
+      {/* antlers */}
+      <g stroke="#c99a5b" strokeWidth="3.4" strokeLinecap="round" fill="none">
+        <path d="M42 28 L46 12 M45 17 L53 12 M44 22 L38 14" />
+        <path d="M34 28 L28 12 M30 17 L22 13 M31 22 L36 15" />
+      </g>
+      {/* collar + bell */}
+      <path d="M40 54 Q47 60 55 56" stroke="#e53935" strokeWidth="5" fill="none" strokeLinecap="round" />
+      <circle cx="48" cy="61" r="4" fill="#ffcf33" />
+    </Svg>
+  );
+}
+
+export function Snowman({ className, ...rest }) {
+  const a = useGid();
+  return (
+    <Svg className={className} {...rest}>
+      <defs>
+        <radialGradient id={a} cx="35%" cy="30%" r="80%"><stop offset="0" stopColor="#ffffff" /><stop offset="0.7" stopColor="#f1f5fb" /><stop offset="1" stopColor="#c9d8ea" /></radialGradient>
+      </defs>
+      <ellipse cx="60" cy="114" rx="32" ry="5" fill="#000" opacity="0.10" />
+      <circle cx="60" cy="88" r="25" fill={`url(#${a})`} />
+      <circle cx="60" cy="56" r="18" fill={`url(#${a})`} />
+      <circle cx="60" cy="30" r="14" fill={`url(#${a})`} />
+      <g stroke="#7a4520" strokeWidth="3" strokeLinecap="round">
+        <path d="M43 54 L24 44 M28 46 L24 38" />
+        <path d="M77 54 L96 44 M92 46 L98 40" />
+      </g>
+      <rect x="46" y="4" width="28" height="15" rx="3" fill="#2b2b33" />
+      <rect x="40" y="16" width="40" height="5" rx="2.5" fill="#2b2b33" />
+      <rect x="46" y="12" width="28" height="4" fill="#e53935" />
+      <circle cx="55" cy="28" r="2" fill="#2b2b33" />
+      <circle cx="65" cy="28" r="2" fill="#2b2b33" />
+      <path d="M60 32 L74 35 L60 36Z" fill="#ff8a1f" />
+      <path d="M53 38 Q60 42 67 38" stroke="#2b2b33" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+      <path d="M45 43 Q60 50 75 43 L75 49 Q60 56 45 49Z" fill="#e53935" />
+      <rect x="64" y="46" width="8" height="18" rx="3" fill="#e53935" transform="rotate(10 68 55)" />
+      <path d="M48 45 L52 48 M58 47 L62 49 M68 46 L72 45" stroke="#22b357" strokeWidth="2.4" strokeLinecap="round" />
+      <circle cx="60" cy="60" r="2.4" fill="#2b2b33" />
+      <circle cx="60" cy="70" r="2.4" fill="#2b2b33" />
+      <circle cx="60" cy="84" r="2.6" fill="#2b2b33" />
+    </Svg>
+  );
+}
+
+const TREE_LIGHTS = ['#ff3b3b', '#ffcf33', '#3b82f6', '#ff6bd6', '#ffffff', '#a855f7'];
+
+/** A decorated Christmas tree with blinking lights. Renders as an SVG <g> placed at (x, y) bottom-centre. */
+export function DecoTreeGroup({ x, y, s = 1 }) {
+  const lights = [
+    [52, 38], [66, 46], [44, 58], [60, 62], [76, 66], [36, 80], [52, 84], [70, 86], [86, 84], [60, 40],
+  ];
+  return (
+    <g transform={`translate(${x - 60 * s * 0.5} ${y - 120 * s * 0.5}) scale(${s * 0.5})`}>
+      <ellipse cx="60" cy="114" rx="38" ry="5" fill="#000" opacity="0.10" />
+      <rect x="53" y="98" width="14" height="14" rx="3" fill="#8a5428" />
+      <path d="M60 18 L26 62 L94 62Z" fill="#2fbf71" stroke="#2fbf71" strokeWidth="6" strokeLinejoin="round" />
+      <path d="M60 36 L18 86 L102 86Z" fill="#22a85f" stroke="#22a85f" strokeWidth="6" strokeLinejoin="round" />
+      <path d="M60 56 L12 104 L108 104Z" fill="#1b9350" stroke="#1b9350" strokeWidth="6" strokeLinejoin="round" />
+      <path d="M34 56 Q60 66 82 52 M26 80 Q60 92 92 76 M22 100 Q60 108 98 96" stroke="#fff" strokeWidth="2.2" fill="none" opacity="0.8" />
+      {lights.map(([lx, ly], i) => (
+        <circle key={i} className={'tree-light d' + (i % 4)} cx={lx} cy={ly + 14} r="4" fill={TREE_LIGHTS[i % TREE_LIGHTS.length]} />
+      ))}
+      <polygon points={starPoints(60, 14, 11, 5)} fill="#ffcf33" stroke="#ffcf33" strokeWidth="2" strokeLinejoin="round" />
+    </g>
+  );
+}
+
+export function XmasTree({ className, ...rest }) {
+  return (
+    <Svg className={className} {...rest}>
+      <DecoTreeGroup x={60} y={120} s={2} />
+    </Svg>
+  );
+}
+
+export function CandyCaneGroup({ x, y, s = 1 }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <path d="M0 0 L0 -22 Q0 -30 7 -30 Q14 -30 14 -23" stroke="#fff" strokeWidth="5" fill="none" strokeLinecap="round" />
+      <path d="M0 0 L0 -22 Q0 -30 7 -30 Q14 -30 14 -23" stroke="#ef3b36" strokeWidth="5" fill="none" strokeLinecap="round" strokeDasharray="4 4" />
+    </g>
+  );
+}
+
+export function Holly({ className, ...rest }) {
+  return (
+    <Svg className={className} viewBox="0 0 60 40" {...rest}>
+      <path d="M30 22 C22 8 8 10 4 16 C10 16 12 22 8 26 C16 24 22 30 30 22Z" fill="#22b357" />
+      <path d="M30 22 C38 8 52 10 56 16 C50 16 48 22 52 26 C44 24 38 30 30 22Z" fill="#1d9a4b" />
+      <circle cx="26" cy="24" r="5" fill="#e53935" />
+      <circle cx="34" cy="25" r="5" fill="#ff5252" />
+      <circle cx="30" cy="18" r="5" fill="#d32f2f" />
+      <circle cx="28.5" cy="16.5" r="1.5" fill="#fff" opacity="0.7" />
+    </Svg>
+  );
+}

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import RoadMap from '../components/RoadMap.jsx';
+import { Countdown, SleighFlyover } from '../components/Festive.jsx';
+import { Holly } from '../components/Art.jsx';
 import { GearIcon } from '../components/Icons.jsx';
 import { api } from '../lib/api.js';
 
@@ -29,7 +31,9 @@ export default function Home() {
           <p className="hello">
             Welcome! · <span lang="ar">أهلاً بيك</span>
           </p>
-          <h1>Kiahk Quizzes</h1>
+          <h1 className="xmas-title">
+            {'Kiahk Quizzes'.split('').map((ch, i) => <span key={i} className={'c' + (i % 4)}>{ch}</span>)}
+          </h1>
           <p className="ar" lang="ar">مسابقات شهر كيهك</p>
         </div>
         <span className="spacer" />
@@ -37,8 +41,14 @@ export default function Home() {
           <GearIcon />
         </Link>
       </header>
+      <Countdown />
+      <SleighFlyover />
 
-      <RoadMap weeks={weeks} />
+      <div className="candy-frame">
+        <Holly className="holly left" />
+        <Holly className="holly right" />
+        <RoadMap weeks={weeks} />
+      </div>
 
       <p className="hint">{error || 'Follow the road to the star ✨ Tap this week’s stop'}</p>
       <p className="verse" lang="ar" dir="rtl">

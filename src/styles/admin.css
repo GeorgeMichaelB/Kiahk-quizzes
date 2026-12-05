@@ -5,7 +5,7 @@
 .week-4 { --week: #3b6cf6; }
 .spacer { flex: 1; }
 
-.admin-page { max-width: 980px; margin: 0 auto; padding: max(14px, env(safe-area-inset-top)) 14px 130px; }
+.admin-page { max-width: 980px; margin: 0 auto; padding: calc(46px + env(safe-area-inset-top)) 14px 130px; position: relative; z-index: 1; }
 
 .login-box { max-width: 420px; margin: 20px auto 0; }
 .login-art { width: 120px; margin: 0 auto -18px; position: relative; z-index: 2; filter: drop-shadow(0 12px 14px rgba(224, 138, 0, 0.35)); animation: starFloat 3.2s ease-in-out infinite; }

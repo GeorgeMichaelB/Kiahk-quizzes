@@ -1,7 +1,7 @@
 /* A week's quiz: welcome (name + class) → one page per section → result. */
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Star, WeekArt, AR_WEEK } from '../components/Art.jsx';
+import { Star, WeekArt, AR_WEEK, Santa, Reindeer, Holly } from '../components/Art.jsx';
 import { BackIcon } from '../components/Icons.jsx';
 import { api, send } from '../lib/api.js';
 import { toast, confetti } from '../lib/toast.jsx';
@@ -165,6 +165,9 @@ function QuizForm({ n, data, onDone }) {
       {first ? (
         <div className={'card welcome' + (infoError ? ' invalid' : '')} id="info-card">
           <div className="art">
+            <Holly className="holly left" />
+            <Holly className="holly right" />
+            <Reindeer className="peek" />
             <WeekArt week={n} className="main" />
             <Star className="side" />
           </div>
@@ -299,6 +302,7 @@ function Result({ n, quiz, who, result }) {
       <QBar title={quiz.title} />
       <div className="card score-card">
         <div className="art">
+          <Santa className={'cheer-santa' + (pct >= 50 ? ' happy' : '')} />
           <div className="score-star">
             <Star />
             <div className="score">

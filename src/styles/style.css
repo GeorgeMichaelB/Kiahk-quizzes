@@ -63,17 +63,19 @@ img { max-width: 100%; }
 @media (min-width: 1000px) {
   .scenery { display: block; }
   .sc { position: absolute; filter: drop-shadow(0 18px 24px rgba(31, 80, 70, 0.18)); animation: bob 6s ease-in-out infinite; }
-  .sc-star { width: 150px; right: 6%; top: 6%; }
-  .sc-gift { width: 170px; left: 5%; top: 14%; animation-delay: -2s; }
-  .sc-bell { width: 140px; left: 9%; bottom: 10%; animation-delay: -4s; }
-  .sc-orn { width: 120px; right: 9%; bottom: 14%; animation-delay: -1s; }
-  .sc-stock { width: 110px; right: 15%; top: 42%; animation-delay: -3s; }
+  .sc-star { width: 140px; right: 7%; top: 8%; }
+  .sc-gift { width: 150px; left: 6%; top: 12%; animation-delay: -2s; }
+  .sc-bell { width: 110px; left: 17%; top: 40%; animation-delay: -4s; }
+  .sc-santa { width: 200px; left: 5%; bottom: 60px; animation-delay: -1s; }
+  .sc-deer { width: 180px; right: 5%; bottom: 60px; animation-delay: -3s; }
+  .sc-tree { width: 170px; left: 15%; bottom: 40px; animation: none; }
+  .sc-snowman { width: 140px; right: 15%; top: 36%; animation-delay: -5s; }
 }
 @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-12px) rotate(3deg); } }
 
 /* ---------------- layout ---------------- */
 .app { position: relative; z-index: 1; }
-.screen { max-width: 480px; margin: 0 auto; padding: max(14px, env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)); }
+.screen { max-width: 480px; margin: 0 auto; padding: calc(44px + env(safe-area-inset-top)) 16px calc(70px + env(safe-area-inset-bottom)); }
 
 .icon-square {
   width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; flex: none;
@@ -297,3 +299,140 @@ label.field { display: block; font-weight: 700; margin: 16px 0 8px; font-size: 0
 .stop.locked .tile .clay { display: none; }
 .stop .lock { top: auto; position: static; width: 44%; height: 44%; margin-bottom: 12%; }
 .stop .label { bottom: 13%; }
+
+
+/* ============================================================
+   Extra Christmas: lights, bokeh, stars, snow ground, characters
+   ============================================================ */
+@property --angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+
+/* garland of bulbs at the top of every page */
+.light-string { position: absolute; top: 0; left: 0; right: 0; height: 50px; z-index: 3; pointer-events: none; }
+.light-string svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bulb {
+  position: absolute; width: 11px; height: 16px; transform: translateX(-50%);
+  border-radius: 50% 50% 45% 45% / 60% 60% 40% 40%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 12%, var(--c) 45%);
+  box-shadow: 0 0 10px 2px var(--c), 0 0 22px var(--c);
+  animation: bulb 1.4s ease-in-out infinite alternate;
+}
+.bulb::before { content: ''; position: absolute; top: -4px; left: 2px; width: 7px; height: 5px; border-radius: 2px; background: #2f4d3a; }
+@keyframes bulb { from { opacity: 1; } to { opacity: 0.35; box-shadow: none; } }
+
+/* soft coloured party lights + twinkling stars in the background */
+.bokeh { position: absolute; border-radius: 50%; filter: blur(10px); opacity: 0.28; animation: bokeh ease-in-out infinite alternate; }
+@keyframes bokeh { from { opacity: 0.12; transform: scale(0.85); } to { opacity: 0.38; transform: scale(1.1); } }
+.twinkle-star { position: absolute; animation: twinkleStar 2.6s ease-in-out infinite; filter: drop-shadow(0 0 4px currentColor); }
+@keyframes twinkleStar { 0%, 100% { opacity: 0.2; transform: scale(0.5) rotate(0deg); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
+
+/* snowy hills at the bottom of the screen */
+.snow-ground { position: fixed; left: 0; right: 0; bottom: 0; height: 84px; pointer-events: none; }
+.snow-ground svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 -4px 10px rgba(80, 140, 170, 0.15)); }
+
+/* Santa's sleigh flying across */
+.sleigh-fly { position: fixed; top: 58px; left: 0; z-index: -1; pointer-events: none; animation: fly 18s linear infinite; }
+.sleigh-svg { width: 210px; display: block; animation: sleighBob 1.6s ease-in-out infinite; }
+@keyframes fly { 0% { transform: translateX(105vw); } 55%, 100% { transform: translateX(-260px); } }
+@keyframes sleighBob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-8px) rotate(2deg); } }
+.sleigh-svg .trail circle { animation: twinkle 0.8s ease-in-out infinite alternate; }
+@keyframes twinkle { from { opacity: 1; } to { opacity: 0.2; } }
+
+/* home header */
+.xmas-title span { display: inline-block; }
+.xmas-title .c0 { color: #e53935; }
+.xmas-title .c1 { color: #1a9e52; }
+.xmas-title .c2 { color: #f59e0b; }
+.xmas-title .c3 { color: #2f6df6; }
+.xmas-title span { text-shadow: 0 2px 0 #fff, 0 4px 10px rgba(31, 80, 70, 0.15); animation: letterHop 3s ease-in-out infinite; }
+.xmas-title span:nth-child(2n) { animation-delay: 0.15s; }
+.xmas-title span:nth-child(3n) { animation-delay: 0.3s; }
+@keyframes letterHop { 0%, 80%, 100% { transform: translateY(0); } 88% { transform: translateY(-4px); } }
+.countdown {
+  display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; text-align: center;
+  margin: 0 0 18px; padding: 9px 14px; border-radius: 999px; font-weight: 700; font-size: 0.88rem;
+  background: #fff; box-shadow: var(--shadow-sm); border: 2px dashed #ef3b36;
+}
+.countdown b { color: #e53935; font-size: 1.05rem; }
+.countdown span { color: #1a9e52; font-family: 'Cairo', var(--font); }
+
+/* candy-cane frame + holly around the road map */
+.candy-frame {
+  position: relative; padding: 7px; border-radius: 38px;
+  background: repeating-linear-gradient(45deg, #ef3b36 0 12px, #fff 12px 24px);
+  box-shadow: 0 14px 30px rgba(239, 59, 54, 0.18);
+}
+.candy-frame .journey { box-shadow: none; }
+.holly { position: absolute; width: 74px; z-index: 6; pointer-events: none; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.15)); }
+.candy-frame .holly.left { top: -16px; left: -12px; transform: rotate(-25deg); }
+.candy-frame .holly.right { top: -16px; right: -12px; transform: rotate(25deg) scaleX(-1); }
+
+/* lights along the road */
+.road-light { animation: roadLight 1.2s ease-in-out infinite alternate; }
+.road-light.l1 { animation-delay: 0.3s; }
+.road-light.l2 { animation-delay: 0.6s; }
+.road-light.l3 { animation-delay: 0.9s; }
+@keyframes roadLight { from { opacity: 1; } to { opacity: 0.25; } }
+.tree-light { animation: twinkle 1s ease-in-out infinite alternate; }
+.tree-light.d1 { animation-delay: 0.25s; }
+.tree-light.d2 { animation-delay: 0.5s; }
+.tree-light.d3 { animation-delay: 0.75s; }
+
+/* tappable characters on the road */
+.friend, .goal { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: var(--ink); }
+.friend { position: absolute; transform: translate(-50%, -100%); z-index: 3; }
+.friend > svg { width: 100%; display: block; filter: drop-shadow(0 8px 8px rgba(28, 34, 51, 0.15)); }
+.friend.santa > svg { animation: bob 3.5s ease-in-out infinite; }
+.friend.deer > svg { animation: bob 4s ease-in-out infinite; animation-delay: -1s; }
+.friend.talking.snowman > svg { animation: wobble 0.5s ease-in-out 3; }
+.friend.talking.deer > svg { animation: jump 0.5s ease-in-out 3; }
+.friend.talking.santa > svg { animation: jump 0.5s ease-in-out 2; }
+@keyframes wobble { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); } }
+@keyframes jump { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+.clay .wave { transform-box: fill-box; transform-origin: 0% 100%; animation: wave 1.2s ease-in-out infinite alternate; }
+@keyframes wave { from { transform: rotate(-12deg); } to { transform: rotate(14deg); } }
+.clay .nose { animation: twinkle 0.9s ease-in-out infinite alternate; }
+.bubble {
+  position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); z-index: 10;
+  width: 160px; background: #fff; color: var(--ink); border-radius: 16px; padding: 8px 10px;
+  font-size: 0.78rem; font-weight: 800; line-height: 1.3; box-shadow: var(--shadow); animation: pop 0.25s ease-out;
+}
+.bubble::after { content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 8px solid transparent; border-top-color: #fff; }
+.friend.santa .bubble { left: auto; right: 92%; bottom: 45%; width: 128px; transform: none; }
+.friend.santa .bubble::after { top: 50%; left: 100%; transform: translateY(-50%); border-top-color: transparent; border-left-color: #fff; }
+.friend.snowman .bubble { left: 0; transform: none; }
+.friend.snowman .bubble::after { left: 24px; transform: none; }
+.friend.deer .bubble { left: auto; right: 0; transform: none; }
+.friend.deer .bubble::after { left: auto; right: 24px; transform: none; }
+.goal .bubble { bottom: auto; top: 100%; margin-top: 6px; }
+.goal .bubble::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: #fff; }
+@keyframes pop { from { scale: 0.6; opacity: 0; } }
+.goal.talking > svg { animation: spinStar 0.8s ease-in-out; }
+@keyframes spinStar { to { transform: rotate(360deg) scale(1.1); } }
+
+/* rainbow glowing ring around the open weeks */
+.stop.open .tile {
+  border: 4px solid transparent;
+  background: linear-gradient(#fff, #fff) padding-box,
+    conic-gradient(from var(--angle), #ff3b3b, #ffcf33, #22c55e, #3b82f6, #a855f7, #ff3b3b) border-box;
+  box-shadow: 0 10px 20px rgba(28, 34, 51, 0.16), 0 0 18px rgba(255, 207, 51, 0.55);
+  animation: hop 2.6s ease-in-out infinite, ring 3s linear infinite;
+}
+@keyframes ring { to { --angle: 360deg; } }
+
+/* quiz welcome card + result extras */
+.welcome .art { overflow: hidden; }
+.welcome .art .holly { width: 58px; top: 8px; }
+.welcome .art .holly.left { left: 8px; transform: rotate(-20deg); }
+.welcome .art .holly.right { right: 8px; transform: rotate(20deg) scaleX(-1); }
+.welcome .art .clay.peek { width: 26%; margin-right: -8%; align-self: flex-end; transform: scaleX(-1); filter: drop-shadow(0 8px 10px rgba(28, 34, 51, 0.15)); }
+.score-card .art { display: flex; align-items: flex-end; justify-content: center; gap: 0; }
+.score-card .art .cheer-santa { width: 34%; margin-right: -6%; position: relative; z-index: 2; filter: drop-shadow(0 8px 10px rgba(28, 34, 51, 0.15)); }
+.score-card .art .cheer-santa.happy { animation: jump 0.7s ease-in-out 4; }
+.score-card .score-star { margin: 0; }
+.option { border-width: 2px; }
+.week-1 .option:not(.result-opt):hover, .week-2 .option:not(.result-opt):hover,
+.week-3 .option:not(.result-opt):hover, .week-4 .option:not(.result-opt):hover { border-color: rgba(239, 59, 54, 0.35); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sleigh-fly, .bokeh { display: none; }
+}
