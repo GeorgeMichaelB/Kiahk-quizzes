@@ -1,0 +1,17 @@
+{
+  "name": "kiahk-quizzes",
+  "version": "1.0.0",
+  "description": "Christmas-style weekly Kiahk quizzes with an admin quiz builder, exports and daily backups",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "express": "^5.1.0"
+  }
+}

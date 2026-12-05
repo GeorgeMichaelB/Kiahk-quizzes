@@ -1,1 +1,69 @@
-# Kiahk-quizzes
+# Kiahk Quizzes · مسابقات كيهك
+
+A colourful, Christmas-style quiz website for the four weeks of Kiahk, built like Google Forms.
+
+- **Home screen:** a glowing Star of Bethlehem and four Christmas ornaments (Week 1–4). Closed weeks are grey and locked.
+- **Students:** open an enabled week, type their **name** and choose their **class** (both required), answer page by page, then see their **mark and the correct answers**.
+- **Admin** (small ⚙ icon at the top right): sign in, open or close each week, build each week's quiz, manage class names, see responses, export to **Excel / CSV**, and download backups.
+
+## Admin account
+
+| | |
+|---|---|
+| Username | `abaa.family` |
+| Password | `aba2×kiahk` (because `×` is hard to type on phones, `aba2xkiahk` with a normal **x** also works) |
+
+To change them, set `ADMIN_USERNAME` and `ADMIN_PASSWORD` on the server. Only that exact password then works.
+
+## Quiz builder (like Google Forms)
+
+- Quiz title and description.
+- **Info section** (always first): the Name field and the Class drop-down. Class names are added here, or in the *Classes* tab, and are shared by all four weeks.
+- **Sections:** each one is a separate page for students and can have a title, a description and a picture.
+- **Questions:** Multiple choice or True / False, an optional picture, points, and a *Required* switch. Click the circle next to an option (or the True/False button) to **mark the correct answer**. The builder warns you about questions with no correct answer marked.
+- **Picture blocks:** a picture with an optional caption, anywhere in a section.
+- Move up or down, duplicate, delete. Everything **saves automatically**.
+- **Preview** opens the week as a student sees it, even while it's closed. Submitting doesn't work while the week is closed.
+
+## How the data is kept safe
+
+All data lives in the `data/` folder (or wherever `DATA_DIR` points):
+
+| File | What it holds |
+|---|---|
+| `responses.jsonl` | Every submitted quiz. **Append-only:** the website has no way to edit or delete a response. |
+| `content.json` | Quizzes, open/closed switches and class names. Written atomically, so a crash can't leave a half-written file. |
+| `uploads/` | Pictures uploaded by the admin (never deleted by the app). |
+| `backups/YYYY-MM-DD.json` | **One full backup per day** (quizzes + classes + every response), refreshed every hour. The **last 30 days** are kept. |
+
+From the *Backups* tab the admin can download any day as Excel or as a full backup file. The admin can also **restore the quizzes** from a given day; responses are never touched by a restore, and the current quizzes are saved first, so a restore can be undone.
+
+> ⚠ Backups sit on the same server disk as the data. Download the latest full backup about once a week and keep it somewhere else too, for example Google Drive.
+
+Other protections: correct answers are never sent to students' browsers (grading happens on the server), sign-in attempts are rate-limited, the admin session is a signed HttpOnly cookie, pictures are checked to be real images, and exported spreadsheet cells can't run formulas.
+
+## Run it
+
+Needs Node.js 20 or newer.
+
+```bash
+npm install
+npm start            # http://localhost:3000
+```
+
+Settings (environment variables, all optional):
+
+| Variable | Default |
+|---|---|
+| `PORT` | `3000` |
+| `DATA_DIR` | `./data` |
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD` | see above |
+| `BACKUP_TIMEZONE` | `Africa/Cairo` (decides when a new day's backup starts) |
+
+## Putting it online
+
+Any host that runs Node.js **and has a persistent disk** works. The disk matters: without one, the answers would be wiped whenever the server restarts.
+
+- **Render:** create a *Web Service* from this repo, build command `npm install`, start command `npm start`. Add a **Disk** (for example 1 GB) mounted at `/var/data` and set `DATA_DIR=/var/data`. Free Render services have no disk, so this needs a paid plan.
+- **Railway:** deploy from GitHub, add a **Volume** mounted at `/data`, and set `DATA_DIR=/data`.
+- **Your own server / VPS:** `npm install && npm start` behind nginx with HTTPS, run with `pm2` or systemd.
