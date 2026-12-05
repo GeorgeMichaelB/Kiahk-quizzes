@@ -93,6 +93,7 @@ data/                created automatically: quizzes, responses, pictures, backup
 | `DATA_DIR` | `./data` |
 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` | see above |
 | `BACKUP_TIMEZONE` | `Africa/Cairo` (decides when a new day's backup starts) |
+| `PUBLIC_URL` | worked out from each request (the site's address, e.g. `https://kiahk.example.com`, used in link previews) |
 
 ## Putting it online
 
@@ -102,3 +103,11 @@ Use a host that runs Node.js **and has a persistent disk**. Without the disk, th
 - **Render:** create a *Web Service* from this repo. Build command `npm install && npm run build`, start command `node server.js`. Add a **Disk** (for example 1 GB) mounted at `/var/data` and set `DATA_DIR=/var/data`. Free Render services have no disk, so this needs a paid plan.
 - **Railway:** deploy from GitHub with the same build and start commands, add a **Volume** mounted at `/data`, and set `DATA_DIR=/data`.
 - **Your own server / VPS:** `npm install && npm start` behind nginx with HTTPS, run with `pm2` or systemd.
+
+## Sharing the link on WhatsApp
+
+When the link is sent on WhatsApp, Facebook or Telegram, it shows a preview with a Christmas picture (`public/og-image.jpg`), the title, and the verse «أَنَّهُ وُلِدَ لَكُمُ الْيَوْمَ فِي مَدِينَةِ دَاوُدَ مُخَلِّصٌ هُوَ الْمَسِيحُ الرَّبُّ» (لوقا 2: 11).
+A link to an open week (for example `/week/2`) shows that week's quiz title.
+
+- The preview only appears for a link that is **online with HTTPS**. WhatsApp cannot see `localhost` or a `192.168.x.x` address on your Wi-Fi.
+- WhatsApp remembers a preview for a while. If you change the picture, change `?v=1` in `server.js` to `?v=2` so it is fetched again.

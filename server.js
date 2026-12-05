@@ -311,13 +311,56 @@ app.use(
   express.static(store.UPLOADS_DIR, { maxAge: '365d', immutable: true, fallthrough: false, dotfiles: 'deny' })
 );
 
+/* ---------------- link preview (WhatsApp, Facebook, Telegram …) ---------------- */
+const SITE_TITLE = 'Kiahk Quizzes · مسابقات شهر كيهك 🌟';
+const VERSE = '«أَنَّهُ وُلِدَ لَكُمُ الْيَوْمَ فِي مَدِينَةِ دَاوُدَ مُخَلِّصٌ هُوَ الْمَسِيحُ الرَّبُّ» (لوقا 2: 11)';
+const SITE_DESC = `${VERSE} 🎄 ادخل وحل مسابقة الأسبوع واعرف درجتك! Solve this week’s Kiahk quiz ⭐`;
+
+function escapeAttr(text) {
+  return String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+}
+
+/** The web address people reach the app on. Set PUBLIC_URL (e.g. https://kiahk.example.com) to fix it. */
+function siteOrigin(req) {
+  if (process.env.PUBLIC_URL) return process.env.PUBLIC_URL.replace(/\/+$/, '');
+  return `${req.protocol}://${req.get('host')}`;
+}
+
+/** Fill the __OG_*__ placeholders in index.html, so a shared link shows the picture, title and verse. */
+function withLinkPreview(html, req) {
+  const origin = siteOrigin(req);
+  let title = SITE_TITLE;
+  const m = /^\/week\/([1-4])\/?$/.exec(req.path);
+  if (m) {
+    const week = store.getContent().weeks[m[1]];
+    if (week && week.enabled && week.title) title = `${week.title} · مسابقات كيهك 🌟`;
+  }
+  const values = {
+    __OG_TITLE__: title,
+    __OG_DESC__: SITE_DESC,
+    __OG_URL__: origin + req.path,
+    __OG_IMAGE__: `${origin}/og-image.jpg?v=1`,
+  };
+  return html.replace(/__OG_[A-Z]+__/g, (key) => escapeAttr(values[key] ?? ''));
+}
+
 /* ---------------- the React app ---------------- */
 async function start() {
   if (DEV) {
     // Development: Vite serves the React app with instant reload, on the same port as the API.
     const { createServer } = await import('vite');
-    const vite = await createServer({ server: { middlewareMode: true }, appType: 'spa' });
+    const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom' });
     app.use(vite.middlewares);
+    app.get('/{*page}', async (req, res, next) => {
+      try {
+        const raw = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+        const html = await vite.transformIndexHtml(req.originalUrl, raw);
+        res.type('html').send(withLinkPreview(html, req));
+      } catch (err) {
+        vite.ssrFixStacktrace(err);
+        next(err);
+      }
+    });
   } else {
     const dist = path.join(__dirname, 'dist');
     if (!fs.existsSync(path.join(dist, 'index.html'))) {
@@ -326,7 +369,11 @@ async function start() {
     }
     app.use(express.static(dist, { maxAge: '1h', index: false }));
     // Every other page (/, /week/2, /admin …) is handled by React.
-    app.get('/{*page}', (req, res) => res.sendFile(path.join(dist, 'index.html')));
+    const shell = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
+    app.get('/{*page}', (req, res) => {
+      res.set('Cache-Control', 'no-cache');
+      res.type('html').send(withLinkPreview(shell, req));
+    });
   }
 
   app.use((err, req, res, next) => {
