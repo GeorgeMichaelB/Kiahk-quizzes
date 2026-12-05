@@ -1,17 +1,25 @@
 {
   "name": "kiahk-quizzes",
-  "version": "1.0.0",
-  "description": "Christmas-style weekly Kiahk quizzes with an admin quiz builder, exports and daily backups",
-  "main": "server.js",
+  "version": "2.0.0",
+  "description": "Christmas-style weekly Kiahk quizzes (React) with an admin quiz builder, exports and daily backups",
   "private": true,
+  "type": "commonjs",
   "scripts": {
-    "start": "node server.js"
+    "dev": "node server.js --dev",
+    "build": "vite build",
+    "start": "node server.js",
+    "prestart": "vite build"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20.19"
   },
   "dependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
     "exceljs": "^4.4.0",
-    "express": "^5.1.0"
+    "express": "^5.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7",
+    "vite": "^8.4.1"
   }
 }

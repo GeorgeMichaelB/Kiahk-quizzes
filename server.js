@@ -9,12 +9,14 @@ const auth = require('./lib/auth');
 const backup = require('./lib/backup');
 const exporter = require('./lib/export');
 
+const DEV = process.argv.includes('--dev');
 const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1); // so HTTPS is detected behind Render / Railway / nginx
 
 /* ---------------- security headers ---------------- */
 app.use((req, res, next) => {
+  if (DEV) return next(); // Vite's dev server needs inline scripts; the strict policy applies to the real site
   res.set({
     'Content-Security-Policy': [
       "default-src 'self'",
@@ -303,21 +305,48 @@ app.use('/api/admin', admin);
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found.' }));
 
-/* ---------------- static files ---------------- */
+/* ---------------- uploaded pictures ---------------- */
 app.use(
   '/uploads',
   express.static(store.UPLOADS_DIR, { maxAge: '365d', immutable: true, fallthrough: false, dotfiles: 'deny' })
 );
-app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'], maxAge: '1h' }));
-app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
 
-app.use((err, req, res, next) => {
-  if (err.type === 'entity.too.large') return res.status(413).json({ error: 'That file is too big.' });
-  if (err.status === 404) return res.status(404).send('Not found');
+/* ---------------- the React app ---------------- */
+async function start() {
+  if (DEV) {
+    // Development: Vite serves the React app with instant reload, on the same port as the API.
+    const { createServer } = await import('vite');
+    const vite = await createServer({ server: { middlewareMode: true }, appType: 'spa' });
+    app.use(vite.middlewares);
+  } else {
+    const dist = path.join(__dirname, 'dist');
+    if (!fs.existsSync(path.join(dist, 'index.html'))) {
+      console.error('\nThe app has not been built yet. Run "npm run build" first (or use "npm run dev" while developing).\n');
+      process.exit(1);
+    }
+    app.use(express.static(dist, { maxAge: '1h', index: false }));
+    // Every other page (/, /week/2, /admin …) is handled by React.
+    app.get('/{*page}', (req, res) => res.sendFile(path.join(dist, 'index.html')));
+  }
+
+  app.use((err, req, res, next) => {
+    if (err.type === 'entity.too.large') return res.status(413).json({ error: 'That file is too big.' });
+    if (err.status === 404) return res.status(404).send('Not found');
+    console.error(err);
+    res.status(500).json({ error: 'Something went wrong.' });
+  });
+
+  backup.start();
+  const PORT = Number(process.env.PORT) || 3000;
+  app.listen(PORT, () => {
+    console.log(`\n  🌟 Kiahk Quizzes is running${DEV ? ' (development)' : ''}`);
+    console.log(`     Open: http://localhost:${PORT}`);
+    console.log(`     Admin: http://localhost:${PORT}/admin`);
+    console.log(`     Data folder: ${store.DATA_DIR}\n`);
+  });
+}
+
+start().catch((err) => {
   console.error(err);
-  res.status(500).json({ error: 'Something went wrong.' });
+  process.exit(1);
 });
-
-backup.start();
-const PORT = Number(process.env.PORT) || 3000;
-app.listen(PORT, () => console.log(`Kiahk Quizzes running on http://localhost:${PORT}  (data: ${store.DATA_DIR})`));

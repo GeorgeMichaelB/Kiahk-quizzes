@@ -292,8 +292,6 @@ label.field { display: block; font-weight: 700; margin: 16px 0 8px; font-size: 0
   .flake { display: none; }
 }
 
-/* wrappers that only hold SVG markup should not affect layout */
-.stop .tile > span:first-child, .welcome .art > span, .score-star > span { display: contents; }
 .goal > div { width: 100%; }
 .goal .clay, .score-star .clay { display: block; }
 .stop.locked .tile .clay { display: none; }

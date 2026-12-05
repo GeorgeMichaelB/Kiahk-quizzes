@@ -1,5 +1,7 @@
 # Kiahk Quizzes · مسابقات كيهك
 
+Built with **React** (Vite) and a small **Node.js / Express** server.
+
 A colourful, phone-first, Christmas-style quiz website (soft 3D clay look on a mint background) for the four weeks of Kiahk, built like Google Forms.
 
 - **Home screen:** a snowy winding road with four stops (Week 1–4) leading up to a glowing Star of Bethlehem. Closed weeks are grey and locked.
@@ -42,16 +44,48 @@ From the *Backups* tab the admin can download any day as Excel or as a full back
 
 Other protections: correct answers are never sent to students' browsers (grading happens on the server), sign-in attempts are rate-limited, the admin session is a signed HttpOnly cookie, pictures are checked to be real images, and exported spreadsheet cells can't run formulas.
 
-## Run it
+## Run it on your computer
 
-Needs Node.js 20 or newer.
+You need **Node.js 22 (LTS)**. Download it from https://nodejs.org and install it with the default options. Any version from 20.19 up works.
+
+Then open a terminal in the project folder: on Windows, open the folder, click the address bar, type `cmd` and press Enter. Run:
 
 ```bash
-npm install
-npm start            # http://localhost:3000
+npm install      # only the first time (and after pulling new changes)
+npm run dev      # start the app while you work on it
 ```
 
-Settings (environment variables, all optional):
+Open **http://localhost:3000** in your browser. The admin page is **http://localhost:3000/admin**.
+In dev mode, saving a file in `src/` updates the page instantly. Press `Ctrl + C` in the terminal to stop.
+
+To run the finished version (what a real server runs):
+
+```bash
+npm start        # builds the React app, then serves it on http://localhost:3000
+```
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development mode: React with instant reload, and the server, on one port |
+| `npm run build` | Builds the React app into `dist/` |
+| `npm start` | Builds, then runs the real site from `dist/` |
+
+### Project layout
+
+```
+server.js            the Node.js server (API, admin sign-in, uploads, exports)
+lib/                 storage, backups, sign-in, Excel/CSV export
+src/                 the React app
+  pages/Home.jsx       the road to the star (home screen)
+  pages/Quiz.jsx       welcome → questions → result
+  pages/admin/         sign-in, weeks, classes, responses, backups, quiz builder
+  components/          clay Christmas art, the road map, snow, icons
+  styles/              the CSS
+public/              favicon
+data/                created automatically: quizzes, responses, pictures, backups (never commit it)
+```
+
+### Settings (environment variables, all optional)
 
 | Variable | Default |
 |---|---|
@@ -62,8 +96,9 @@ Settings (environment variables, all optional):
 
 ## Putting it online
 
-Any host that runs Node.js **and has a persistent disk** works. The disk matters: without one, the answers would be wiped whenever the server restarts.
+This app has a server part (it saves answers, signs in the admin and keeps backups), so it **cannot** run on GitHub Pages, Netlify or Vercel static hosting: those only serve plain files.
+Use a host that runs Node.js **and has a persistent disk**. Without the disk, the answers would be wiped whenever the server restarts.
 
-- **Render:** create a *Web Service* from this repo, build command `npm install`, start command `npm start`. Add a **Disk** (for example 1 GB) mounted at `/var/data` and set `DATA_DIR=/var/data`. Free Render services have no disk, so this needs a paid plan.
-- **Railway:** deploy from GitHub, add a **Volume** mounted at `/data`, and set `DATA_DIR=/data`.
+- **Render:** create a *Web Service* from this repo. Build command `npm install && npm run build`, start command `node server.js`. Add a **Disk** (for example 1 GB) mounted at `/var/data` and set `DATA_DIR=/var/data`. Free Render services have no disk, so this needs a paid plan.
+- **Railway:** deploy from GitHub with the same build and start commands, add a **Volume** mounted at `/data`, and set `DATA_DIR=/data`.
 - **Your own server / VPS:** `npm install && npm start` behind nginx with HTTPS, run with `pm2` or systemd.
