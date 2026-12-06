@@ -13,6 +13,23 @@ export function starPoints(cx, cy, R, r, n = 5) {
   return pts.join(' ');
 }
 
+export function bethlehemPoints(cx = 60, cy = 50, scale = 1) {
+  // 8-pointed Star of Bethlehem: medium top, wide sides, long bottom ray, shorter diagonals.
+  const radii = [44, 13, 31, 13, 46, 13, 31, 13, 64, 13, 31, 13, 46, 13, 31, 13];
+  return radii
+    .map((rad, i) => {
+      const a = (Math.PI / 8) * i - Math.PI / 2;
+      const r = rad * scale;
+      return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
+    })
+    .join(' ');
+}
+
+function sparklePoints(cx, cy, r) {
+  const ir = r * 0.24;
+  return `${cx},${cy - r} ${cx + ir},${cy - ir} ${cx + r},${cy} ${cx + ir},${cy + ir} ${cx},${cy + r} ${cx - ir},${cy + ir} ${cx - r},${cy} ${cx - ir},${cy - ir}`;
+}
+
 const Svg = ({ className, children, viewBox = '0 0 120 120', ...rest }) => (
   <svg className={'clay ' + (className || '')} viewBox={viewBox} aria-hidden="true" {...rest}>
     {children}
@@ -21,19 +38,35 @@ const Svg = ({ className, children, viewBox = '0 0 120 120', ...rest }) => (
 
 export function Star({ className, ...rest }) {
   const g = useGid();
+  const front = bethlehemPoints(60, 50, 1);
+  const back = bethlehemPoints(60, 52.5, 1);
   return (
     <Svg className={className} {...rest}>
       <defs>
-        <radialGradient id={g} cx="38%" cy="30%" r="75%">
-          <stop offset="0" stopColor="#fff9d6" />
-          <stop offset="0.35" stopColor="#ffd84a" />
-          <stop offset="1" stopColor="#f5a000" />
+        <radialGradient id={g + 'h'} cx="50%" cy="46%" r="50%">
+          <stop offset="0" stopColor="#fff9cc" stopOpacity="0.85" />
+          <stop offset="0.55" stopColor="#ffe46b" stopOpacity="0.35" />
+          <stop offset="1" stopColor="#ffe46b" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id={g} cx="50%" cy="45%" r="58%">
+          <stop offset="0" stopColor="#fffef4" />
+          <stop offset="0.28" stopColor="#ffec66" />
+          <stop offset="0.68" stopColor="#ffd426" />
+          <stop offset="1" stopColor="#ffb700" />
+        </radialGradient>
+        <radialGradient id={g + 'c'} cx="50%" cy="50%" r="50%">
+          <stop offset="0" stopColor="#ffffff" stopOpacity="0.9" />
+          <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <polygon points={starPoints(60, 67, 50, 23)} fill="#e08a00" stroke="#e08a00" strokeWidth="12" strokeLinejoin="round" />
-      <polygon points={starPoints(60, 62, 50, 23)} fill={`url(#${g})`} stroke={`url(#${g})`} strokeWidth="12" strokeLinejoin="round" />
-      <ellipse cx="44" cy="42" rx="11" ry="6" fill="#fff" opacity="0.7" transform="rotate(-35 44 42)" />
-      <circle cx="62" cy="34" r="3" fill="#fff" opacity="0.6" />
+      <circle cx="60" cy="50" r="54" fill={`url(#${g}h)`} />
+      <polygon points={back} fill="#f2a900" opacity="0.85" />
+      <polygon points={front} fill={`url(#${g})`} />
+      <circle cx="60" cy="50" r="15" fill={`url(#${g}c)`} />
+      <polygon points={sparklePoints(27, 22, 5.5)} fill="#fff" opacity="0.92" />
+      <polygon points={sparklePoints(93, 23, 4.8)} fill="#fff" opacity="0.92" />
+      <polygon points={sparklePoints(25, 76, 4.2)} fill="#fff" opacity="0.85" />
+      <polygon points={sparklePoints(94, 75, 5)} fill="#fff" opacity="0.88" />
     </Svg>
   );
 }
@@ -276,7 +309,7 @@ export function DecoTreeGroup({ x, y, s = 1 }) {
       {lights.map(([lx, ly], i) => (
         <circle key={i} className={'tree-light d' + (i % 4)} cx={lx} cy={ly + 14} r="4" fill={TREE_LIGHTS[i % TREE_LIGHTS.length]} />
       ))}
-      <polygon points={starPoints(60, 14, 11, 5)} fill="#ffcf33" stroke="#ffcf33" strokeWidth="2" strokeLinejoin="round" />
+      <polygon points={bethlehemPoints(60, 12, 0.24)} fill="#ffe44a" />
     </g>
   );
 }
