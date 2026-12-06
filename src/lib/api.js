@@ -51,6 +51,15 @@ export async function uploadImage(file) {
   return data.name;
 }
 
+export async function uploadAudio(week, blob) {
+  const data = await api(`/api/weeks/${week}/audio`, {
+    method: 'POST',
+    headers: { 'Content-Type': blob.type || 'audio/webm' },
+    body: blob,
+  });
+  return data.name;
+}
+
 /** Opens the phone/computer file picker and resolves with the chosen file (or null). */
 export function chooseImageFile() {
   return new Promise((resolve) => {

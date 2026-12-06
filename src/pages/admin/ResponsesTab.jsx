@@ -73,11 +73,27 @@ export default function ResponsesTab() {
                         <td colSpan={6}>
                           {r.answers.map((a, i) => (
                             <div key={a.qid} className="answer-line">
-                              <span className={a.isCorrect ? 'ok' : 'no'}>{a.isCorrect ? '✓' : '✗'}</span>
-                              <span dir="auto">
-                                {i + 1}. {a.text} — <b>{a.answer || '(no answer)'}</b>
-                                {!a.isCorrect && a.correctAnswer ? ` (correct: ${a.correctAnswer})` : ''}
-                              </span>
+                              {a.type === 'audio' ? (
+                                <>
+                                  <span className="na">🎤</span>
+                                  <div className="audio-resp">
+                                    <span dir="auto">{i + 1}. {a.text}</span>
+                                    {a.answer ? (
+                                      <audio controls preload="none" className="resp-audio" src={'/uploads/' + a.answer} />
+                                    ) : (
+                                      <b className="muted"> (no recording)</b>
+                                    )}
+                                  </div>
+                                </>
+                              ) : (
+                                <>
+                                  <span className={a.isCorrect ? 'ok' : 'no'}>{a.isCorrect ? '✓' : '✗'}</span>
+                                  <span dir="auto">
+                                    {i + 1}. {a.text} — <b>{a.answer || '(no answer)'}</b>
+                                    {!a.isCorrect && a.correctAnswer ? ` (correct: ${a.correctAnswer})` : ''}
+                                  </span>
+                                </>
+                              )}
                             </div>
                           ))}
                         </td>

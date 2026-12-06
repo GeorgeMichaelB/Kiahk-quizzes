@@ -80,6 +80,14 @@ table.resp .detail td { background: #fafbfd; }
 .answer-line { display: flex; gap: 8px; padding: 4px 0; }
 .answer-line .ok { color: var(--green); font-weight: 800; }
 .answer-line .no { color: var(--red); font-weight: 800; }
+.answer-line .na { font-weight: 800; }
+.audio-resp { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
+.resp-audio { width: 100%; max-width: 340px; height: 38px; }
+.audio-builder-box { margin-top: 12px; padding: 12px 14px; border-radius: 16px; background: #f6f8fb; }
+.audio-builder-box .desc { margin-top: 6px; font-size: 0.85rem; }
+.audio-builder-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; font-weight: 700; }
+.audio-builder-row .max-sec { display: inline-flex; align-items: center; gap: 8px; font-size: 0.88rem; color: var(--muted); }
+.audio-builder-row .max-sec .select { width: auto; padding: 8px 36px 8px 12px; font-size: 0.88rem; }
 .empty { color: var(--muted); text-align: center; padding: 20px; }
 
 /* builder */

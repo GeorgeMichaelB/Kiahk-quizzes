@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom';
 import { useAdmin } from './AdminApp.jsx';
 import EnableSwitch from './EnableSwitch.jsx';
 
-export const questionsOf = (week) => week.sections.flatMap((s) => s.items.filter((i) => i.type === 'mcq' || i.type === 'tf'));
-export const missingAnswer = (q) => q.correct === null || q.correct === undefined;
+export const questionsOf = (week) =>
+  week.sections.flatMap((s) => s.items.filter((i) => i.type === 'mcq' || i.type === 'tf' || i.type === 'audio'));
+export const missingAnswer = (q) => q.type !== 'audio' && (q.correct === null || q.correct === undefined);
 
 export default function WeeksTab() {
   const { content, reload } = useAdmin();

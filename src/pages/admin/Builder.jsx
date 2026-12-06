@@ -12,7 +12,9 @@ const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) =>
 const newQuestion = (type) =>
   type === 'tf'
     ? { id: newId(), type: 'tf', text: '', image: '', correct: null, points: 1, required: true }
-    : { id: newId(), type: 'mcq', text: '', image: '', options: ['', ''], correct: null, points: 1, required: true };
+    : type === 'audio'
+      ? { id: newId(), type: 'audio', text: '', image: '', maxSeconds: 60, points: 1, required: true }
+      : { id: newId(), type: 'mcq', text: '', image: '', options: ['', ''], correct: null, points: 1, required: true };
 
 async function pickAndUpload() {
   const file = await chooseImageFile();
@@ -191,6 +193,7 @@ export default function Builder() {
       <div className="fab" role="toolbar" aria-label="Add to quiz">
         <button type="button" title="Add multiple choice question" onClick={() => addItem(newQuestion('mcq'))}><span>◉</span>MCQ</button>
         <button type="button" title="Add true / false question" onClick={() => addItem(newQuestion('tf'))}><span>✓✗</span>T / F</button>
+        <button type="button" title="Add record audio question" onClick={() => addItem(newQuestion('audio'))}><span>🎤</span>Audio</button>
         <button type="button" title="Add picture" onClick={async () => {
           const name = await pickAndUpload();
           if (name) addItem({ id: newId(), type: 'image', image: name, caption: '' });
@@ -314,10 +317,12 @@ function QuestionEditor(props) {
             q.type = type;
             q.correct = null;
             if (type === 'mcq' && !Array.isArray(q.options)) q.options = ['', ''];
+            if (type === 'audio' && !q.maxSeconds) q.maxSeconds = 60;
           });
         }}>
           <option value="mcq">◉ Multiple choice</option>
           <option value="tf">✓✗ True / False</option>
+          <option value="audio">🎤 Record audio</option>
         </select>
       </div>
 
@@ -352,7 +357,7 @@ function QuestionEditor(props) {
             <button type="button" className="btn small light" onClick={() => change((q) => { q.options.push(''); })}>+ Add option</button>
           )}
         </div>
-      ) : (
+      ) : item.type === 'tf' ? (
         <div>
           <p className="desc">Choose the correct answer:</p>
           <div className="tf-pick">
@@ -360,16 +365,34 @@ function QuestionEditor(props) {
             <button type="button" className={item.correct === false ? 'on' : ''} onClick={() => change((q) => { q.correct = false; })}>✗ False · خطأ</button>
           </div>
         </div>
+      ) : (
+        <div className="audio-builder-box">
+          <div className="audio-builder-row">
+            <span>🎤 Student records a short voice answer</span>
+            <label className="max-sec">
+              Max length
+              <select className="select" value={item.maxSeconds || 60}
+                onChange={(e) => { const v = Number(e.target.value) || 60; change((q) => { q.maxSeconds = v; }); }}>
+                {[15, 30, 45, 60, 90, 120].map((s) => <option key={s} value={s}>{s} sec</option>)}
+              </select>
+            </label>
+          </div>
+          <p className="desc">Compressed voice format (~1.5 KB/s) to save storage.</p>
+        </div>
       )}
 
       {problems.length > 0 && <p className="missing">⚠ {problems.join(', ')}.</p>}
 
       <div className="q-footer">
-        <label className="points">
-          Points
-          <input type="number" min={0} max={100} step={0.5} value={item.points}
-            onChange={(e) => { const v = Number(e.target.value) || 0; change((q) => { q.points = v; }); }} />
-        </label>
+        {item.type === 'audio' ? (
+          <span className="points">🎤 Not auto-graded</span>
+        ) : (
+          <label className="points">
+            Points
+            <input type="number" min={0} max={100} step={0.5} value={item.points}
+              onChange={(e) => { const v = Number(e.target.value) || 0; change((q) => { q.points = v; }); }} />
+          </label>
+        )}
         <label className="switch" title="Required">
           <input type="checkbox" checked={item.required} onChange={(e) => { const v = e.target.checked; change((q) => { q.required = v; }); }} />
           <span className="track" />

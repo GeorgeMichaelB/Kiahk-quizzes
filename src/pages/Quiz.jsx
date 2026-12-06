@@ -1,9 +1,10 @@
 /* A week's quiz: welcome (name + class) → one page per section → result. */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Star, WeekArt, AR_WEEK, Santa, Reindeer, Holly } from '../components/Art.jsx';
 import { BackIcon } from '../components/Icons.jsx';
-import { api, send } from '../lib/api.js';
+import AudioRecorder from '../components/AudioRecorder.jsx';
+import { api, send, uploadAudio } from '../lib/api.js';
 import { toast, confetti } from '../lib/toast.jsx';
 
 function QBar({ title, step, onBack }) {
@@ -80,10 +81,13 @@ function QuizForm({ n, data, onDone }) {
     const saved = JSON.parse(sessionStorage.getItem(saveKey) || '{}');
     return { name: saved.name || '', className: saved.className || '', answers: saved.answers || {} };
   });
+  const [audio, setAudio] = useState({});
+  const audioRef = useRef({});
+  audioRef.current = audio;
   const [page, setPage] = useState(0);
   const [infoError, setInfoError] = useState('');
   const [invalid, setInvalid] = useState(() => new Set());
-  const [sending, setSending] = useState(false);
+  const [sending, setSending] = useState('');
 
   useEffect(() => {
     sessionStorage.setItem(saveKey, JSON.stringify(form));
@@ -91,6 +95,11 @@ function QuizForm({ n, data, onDone }) {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [page]);
+  useEffect(() => () => {
+    Object.values(audioRef.current).forEach((rec) => {
+      if (rec?.url) URL.revokeObjectURL(rec.url);
+    });
+  }, []);
 
   // Only sections that have something in them become pages.
   const sections = useMemo(() => quiz.sections.filter((s) => s.title || s.description || s.image || s.items.length), [quiz]);
@@ -108,6 +117,28 @@ function QuizForm({ n, data, onDone }) {
     });
   };
 
+  const setAudioAnswer = (qid, rec) => {
+    setAudio((prev) => {
+      if (prev[qid]?.url && prev[qid].url !== rec?.url) URL.revokeObjectURL(prev[qid].url);
+      const next = { ...prev };
+      if (rec) next[qid] = rec;
+      else delete next[qid];
+      return next;
+    });
+    // Clear any previously uploaded name if re-recording or deleting.
+    setForm((f) => {
+      if (!(qid in f.answers)) return f;
+      const answers = { ...f.answers };
+      delete answers[qid];
+      return { ...f, answers };
+    });
+    setInvalid((s) => {
+      const next = new Set(s);
+      next.delete(qid);
+      return next;
+    });
+  };
+
   function validatePage() {
     if (page === 0) {
       const msgs = [];
@@ -117,9 +148,11 @@ function QuizForm({ n, data, onDone }) {
       if (msgs.length) scrollToId('info-card');
       return !msgs.length;
     }
-    const missing = sections[page - 1].items.filter(
-      (it) => it.type !== 'image' && it.required && form.answers[it.id] === undefined
-    );
+    const missing = sections[page - 1].items.filter((it) => {
+      if (it.type === 'image' || !it.required) return false;
+      if (it.type === 'audio') return !audio[it.id] && !form.answers[it.id];
+      return form.answers[it.id] === undefined;
+    });
     setInvalid(new Set(missing.map((q) => q.id)));
     if (missing.length) scrollToId('card-' + missing[0].id);
     return !missing.length;
@@ -132,13 +165,24 @@ function QuizForm({ n, data, onDone }) {
 
   async function submit() {
     if (!validatePage()) return;
-    setSending(true);
+    setSending('Uploading…');
     try {
-      const result = await send('POST', `/api/weeks/${n}/submit`, form);
+      const answers = { ...form.answers };
+      const pendingAudio = Object.entries(audio).filter(([qid, rec]) => rec?.blob && !answers[qid]);
+      if (pendingAudio.length) {
+        setSending('Uploading audio…');
+        for (const [qid, rec] of pendingAudio) {
+          const uploadedName = await uploadAudio(n, rec.blob);
+          answers[qid] = uploadedName;
+          setForm((f) => ({ ...f, answers: { ...f.answers, [qid]: uploadedName } }));
+        }
+      }
+      setSending('Sending…');
+      const result = await send('POST', `/api/weeks/${n}/submit`, { ...form, answers });
       sessionStorage.removeItem(saveKey);
       onDone({ result, who: { name: form.name.trim(), className: form.className } });
     } catch (err) {
-      setSending(false);
+      setSending('');
       toast(err.message, true);
       const qid = err.data?.qid;
       if (qid) {
@@ -202,8 +246,10 @@ function QuizForm({ n, data, onDone }) {
           total={sections.length}
           numberBefore={numberBefore}
           answers={form.answers}
+          audio={audio}
           invalid={invalid}
           onAnswer={setAnswer}
+          onAudio={setAudioAnswer}
         />
       )}
 
@@ -211,7 +257,7 @@ function QuizForm({ n, data, onDone }) {
         <div className="nav-row">
           {!first && <button type="button" className="btn white" onClick={() => go(-1)} aria-label="Back">‹</button>}
           {last ? (
-            <button type="button" className="btn" onClick={submit} disabled={sending}>{sending ? 'Sending…' : 'Submit ★'}</button>
+            <button type="button" className="btn" onClick={submit} disabled={!!sending}>{sending || 'Submit ★'}</button>
           ) : (
             <button type="button" className="btn" onClick={() => go(1)}>{first ? 'Let’s start ›' : 'Next ›'}</button>
           )}
@@ -221,7 +267,7 @@ function QuizForm({ n, data, onDone }) {
   );
 }
 
-function SectionPage({ section, index, total, numberBefore, answers, invalid, onAnswer }) {
+function SectionPage({ section, index, total, numberBefore, answers, audio, invalid, onAnswer, onAudio }) {
   let num = numberBefore;
   return (
     <>
@@ -240,7 +286,16 @@ function SectionPage({ section, index, total, numberBefore, answers, invalid, on
             {it.caption && <p className="caption" dir="auto">{it.caption}</p>}
           </div>
         ) : (
-          <QuestionCard key={it.id} item={it} number={++num} value={answers[it.id]} invalid={invalid.has(it.id)} onAnswer={onAnswer} />
+          <QuestionCard
+            key={it.id}
+            item={it}
+            number={++num}
+            value={answers[it.id]}
+            audioValue={audio[it.id]}
+            invalid={invalid.has(it.id)}
+            onAnswer={onAnswer}
+            onAudio={onAudio}
+          />
         )
       )}
     </>
@@ -252,7 +307,28 @@ const TF_CHOICES = [
   { value: false, label: 'False · خطأ', big: '👎' },
 ];
 
-function QuestionCard({ item, number, value, invalid, onAnswer }) {
+function QuestionCard({ item, number, value, audioValue, invalid, onAnswer, onAudio }) {
+  if (item.type === 'audio') {
+    return (
+      <div className={'card' + (invalid ? ' invalid' : '')} id={'card-' + item.id}>
+        <div className="q-head">
+          <span className="q-num">{number}</span>
+          <p className="q-text" dir="auto">
+            {item.text}
+            {item.required && <span className="req"> *</span>}
+          </p>
+        </div>
+        {item.image && <img className="media" src={'/uploads/' + item.image} alt="" loading="lazy" />}
+        <AudioRecorder
+          value={audioValue}
+          uploadedName={value}
+          maxSeconds={item.maxSeconds || 60}
+          onChange={(rec) => onAudio(item.id, rec)}
+        />
+        {invalid && <div className="field-error">Please record your answer · من فضلك سجل إجابتك</div>}
+      </div>
+    );
+  }
   const choices = item.type === 'tf' ? TF_CHOICES : item.options.map((o, i) => ({ value: i, label: o }));
   return (
     <div className={'card' + (invalid ? ' invalid' : '')} id={'card-' + item.id}>
@@ -281,20 +357,24 @@ function QuestionCard({ item, number, value, invalid, onAnswer }) {
 
 /* ---------------- the result ---------------- */
 function Result({ n, quiz, who, result }) {
+  const all = Object.values(result.results);
+  const graded = all.filter((r) => r.type !== 'audio');
+  const onlyAudio = graded.length === 0;
   const pct = result.total ? Math.round((result.score / result.total) * 100) : 0;
-  const cheer =
-    pct === 100 ? 'Perfect! You reached the star! 🌟'
+  const cheer = onlyAudio
+    ? 'Thank you! Your answers were saved 🌟'
+    : pct === 100 ? 'Perfect! You reached the star! 🌟'
       : pct >= 80 ? 'Excellent! · ممتاز 🎉'
       : pct >= 50 ? 'Well done! · برافو 👏'
       : 'Good try — keep learning! 💪';
   const fmt = (v) => (Number.isInteger(v) ? v : v.toFixed(1));
-  const all = Object.values(result.results);
-  const right = all.filter((r) => r.isCorrect).length;
+  const right = graded.filter((r) => r.isCorrect).length;
+  const recordedCount = all.filter((r) => r.type === 'audio' && r.answer).length;
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    if (pct >= 50) confetti();
-  }, [pct]);
+    if (onlyAudio || pct >= 50) confetti();
+  }, [pct, onlyAudio]);
 
   let num = 0;
   return (
@@ -302,23 +382,44 @@ function Result({ n, quiz, who, result }) {
       <QBar title={quiz.title} />
       <div className="card score-card">
         <div className="art">
-          <Santa className={'cheer-santa' + (pct >= 50 ? ' happy' : '')} />
+          <Santa className={'cheer-santa' + (onlyAudio || pct >= 50 ? ' happy' : '')} />
           <div className="score-star">
             <Star />
             <div className="score">
-              <b>{fmt(result.score)}/{fmt(result.total)}</b>
-              <span>{pct}%</span>
+              {onlyAudio ? (
+                <>
+                  <b>✓</b>
+                  <span>Saved</span>
+                </>
+              ) : (
+                <>
+                  <b>{fmt(result.score)}/{fmt(result.total)}</b>
+                  <span>{pct}%</span>
+                </>
+              )}
             </div>
           </div>
         </div>
         <p className="cheer">{cheer}</p>
         <p className="who" dir="auto">{who.name} · {who.className}</p>
         <div className="stats-row">
-          <div><b>{right}</b><span>Correct ✓</span></div>
-          <div><b>{all.length - right}</b><span>Wrong ✗</span></div>
-          <div><b>{pct}%</b><span>Score</span></div>
+          {onlyAudio ? (
+            <>
+              <div><b>{recordedCount}</b><span>Recorded 🎤</span></div>
+              <div><b>{all.length}</b><span>Questions</span></div>
+              <div><b>✓</b><span>Saved</span></div>
+            </>
+          ) : (
+            <>
+              <div><b>{right}</b><span>Correct ✓</span></div>
+              <div><b>{graded.length - right}</b><span>Wrong ✗</span></div>
+              <div><b>{pct}%</b><span>Score</span></div>
+            </>
+          )}
         </div>
-        <p className="desc">Your answers were saved. Scroll down to see the right answers 👇</p>
+        <p className="desc">
+          {onlyAudio ? 'Your voice recording was saved! 👇' : 'Your answers were saved. Scroll down to see the right answers 👇'}
+        </p>
       </div>
 
       {quiz.sections.map((s) => {
@@ -330,6 +431,25 @@ function Result({ n, quiz, who, result }) {
             {questions.map((it) => {
               num++;
               const r = result.results[it.id] || {};
+              if (it.type === 'audio') {
+                return (
+                  <div className="card" key={it.id}>
+                    <div className="q-head">
+                      <span className="q-num">{num}</span>
+                      <p className="q-text" dir="auto">{it.text}</p>
+                      <span className="badge na">{r.answer ? '🎤 Saved' : 'Not recorded'}</span>
+                    </div>
+                    {it.image && <img className="media" src={'/uploads/' + it.image} alt="" loading="lazy" />}
+                    {r.answer ? (
+                      <div className="audio-box">
+                        <audio controls preload="metadata" className="audio-player" src={'/uploads/' + r.answer} />
+                      </div>
+                    ) : (
+                      <p className="desc">You did not record this one.</p>
+                    )}
+                  </div>
+                );
+              }
               const choices = it.type === 'tf' ? TF_CHOICES : it.options.map((o, i) => ({ value: i, label: o }));
               return (
                 <div className="card" key={it.id}>
