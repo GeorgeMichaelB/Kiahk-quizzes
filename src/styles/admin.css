@@ -152,3 +152,6 @@ textarea.b-input { resize: vertical; min-height: 40px; }
     bottom: calc(12px + env(safe-area-inset-bottom));
   }
 }
+
+.b-input.bad { border-color: #f59e0b; }
+.b-card .yt { margin-bottom: 10px; }

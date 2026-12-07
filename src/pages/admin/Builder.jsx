@@ -7,6 +7,8 @@ import { ClassEditor } from './ClassesTab.jsx';
 import { missingAnswer } from './WeeksTab.jsx';
 import { send, uploadImage, chooseImageFile } from '../../lib/api.js';
 import { toast } from '../../lib/toast.jsx';
+import { parseYouTube } from '../../lib/youtube.js';
+import YouTube from '../../components/YouTube.jsx';
 
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, '0')).join('');
 const newQuestion = (type) =>
@@ -198,6 +200,13 @@ export default function Builder() {
           const name = await pickAndUpload();
           if (name) addItem({ id: newId(), type: 'image', image: name, caption: '' });
         }}><span>🖼</span>Picture</button>
+        <button type="button" title="Add YouTube video" onClick={() => {
+          const link = prompt('Paste the YouTube link:');
+          if (link === null) return;
+          const v = parseYouTube(link);
+          if (!v) return toast('That is not a YouTube link.', true);
+          addItem({ id: newId(), type: 'video', videoId: v.id, start: v.start, caption: '' });
+        }}><span>▶</span>Video</button>
         <button type="button" title="Add section" onClick={() => {
           edit((w) => w.sections.splice(sec + 1, 0, { id: newId(), title: '', description: '', image: '', items: [] }));
           setCurrent(sec + 1);
@@ -252,7 +261,9 @@ function SectionEditor({ section, si, total, edit, moveItem, onActivate, onDelet
           edit,
           moveItem,
         };
-        return item.type === 'image' ? <ImageItemEditor key={item.id} {...props} /> : <QuestionEditor key={item.id} {...props} />;
+        if (item.type === 'image') return <ImageItemEditor key={item.id} {...props} />;
+        if (item.type === 'video') return <VideoItemEditor key={item.id} {...props} />;
+        return <QuestionEditor key={item.id} {...props} />;
       })}
       {section.items.length === 0 && <p className="desc empty-section">Empty section — use the toolbar to add questions here.</p>}
     </div>
@@ -289,6 +300,37 @@ function ImageItemEditor(props) {
       </div>
       <input className="b-input" placeholder="Caption (optional)" dir="auto" value={item.caption || ''}
         onChange={(e) => { const v = e.target.value; edit((w) => { w.sections[si].items[ii].caption = v; }); }} />
+      <div className="q-footer">
+        <span className="spacer" />
+        <ItemButtons {...props} />
+      </div>
+    </div>
+  );
+}
+
+function VideoItemEditor(props) {
+  const { item, si, ii, edit } = props;
+  const [link, setLink] = useState('');
+  const bad = link.trim() !== '' && !parseYouTube(link);
+  const change = (fn) => edit((w) => fn(w.sections[si].items[ii]));
+  return (
+    <div className="card b-card" id={'b-' + item.id}>
+      <span className="section-tag">YouTube video</span>
+      <YouTube key={item.videoId + ':' + item.start} id={item.videoId} start={item.start} title={item.caption || 'Video'} />
+      <input className={'b-input' + (bad ? ' bad' : '')} placeholder="Paste another YouTube link to change the video" value={link}
+        onChange={(e) => {
+          const text = e.target.value;
+          setLink(text);
+          const v = parseYouTube(text);
+          if (v) {
+            change((x) => { x.videoId = v.id; x.start = v.start; });
+            setLink('');
+            toast('Video changed ✓');
+          }
+        }} />
+      {bad && <p className="desc warn">That is not a YouTube link.</p>}
+      <input className="b-input" placeholder="Caption (optional)" dir="auto" value={item.caption || ''}
+        onChange={(e) => { const v = e.target.value; change((x) => { x.caption = v; }); }} />
       <div className="q-footer">
         <span className="spacer" />
         <ItemButtons {...props} />

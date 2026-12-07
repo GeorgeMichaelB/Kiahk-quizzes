@@ -4,8 +4,12 @@ import { Link, useParams } from 'react-router-dom';
 import { Star, WeekArt, AR_WEEK, Santa, Reindeer, Holly } from '../components/Art.jsx';
 import { BackIcon } from '../components/Icons.jsx';
 import AudioRecorder from '../components/AudioRecorder.jsx';
+import YouTube from '../components/YouTube.jsx';
 import { api, send, uploadAudio } from '../lib/api.js';
 import { toast, confetti } from '../lib/toast.jsx';
+
+/** Picture and video blocks sit between questions but are not questions. */
+const isBlock = (it) => it.type === 'image' || it.type === 'video';
 
 function QBar({ title, step, onBack }) {
   return (
@@ -104,7 +108,7 @@ function QuizForm({ n, data, onDone }) {
   // Only sections that have something in them become pages.
   const sections = useMemo(() => quiz.sections.filter((s) => s.title || s.description || s.image || s.items.length), [quiz]);
   const pages = 1 + sections.length;
-  const questionCount = sections.reduce((t, s) => t + s.items.filter((i) => i.type !== 'image').length, 0);
+  const questionCount = sections.reduce((t, s) => t + s.items.filter((i) => !isBlock(i)).length, 0);
   const first = page === 0;
   const last = page === pages - 1;
 
@@ -149,7 +153,7 @@ function QuizForm({ n, data, onDone }) {
       return !msgs.length;
     }
     const missing = sections[page - 1].items.filter((it) => {
-      if (it.type === 'image' || !it.required) return false;
+      if (isBlock(it) || !it.required) return false;
       if (it.type === 'audio') return !audio[it.id] && !form.answers[it.id];
       return form.answers[it.id] === undefined;
     });
@@ -197,7 +201,7 @@ function QuizForm({ n, data, onDone }) {
   }
 
   let numberBefore = 0;
-  for (let i = 0; i < page - 1; i++) numberBefore += sections[i].items.filter((x) => x.type !== 'image').length;
+  for (let i = 0; i < page - 1; i++) numberBefore += sections[i].items.filter((x) => !isBlock(x)).length;
 
   return (
     <div className="screen">
@@ -283,6 +287,11 @@ function SectionPage({ section, index, total, numberBefore, answers, audio, inva
         it.type === 'image' ? (
           <div className="card" key={it.id}>
             <img className="media" src={'/uploads/' + it.image} alt={it.caption || 'Picture'} loading="lazy" />
+            {it.caption && <p className="caption" dir="auto">{it.caption}</p>}
+          </div>
+        ) : it.type === 'video' ? (
+          <div className="card" key={it.id}>
+            <YouTube id={it.videoId} start={it.start} title={it.caption || 'Video'} />
             {it.caption && <p className="caption" dir="auto">{it.caption}</p>}
           </div>
         ) : (
@@ -423,7 +432,7 @@ function Result({ n, quiz, who, result }) {
       </div>
 
       {quiz.sections.map((s) => {
-        const questions = s.items.filter((it) => it.type !== 'image');
+        const questions = s.items.filter((it) => !isBlock(it));
         if (!questions.length && !s.title) return null;
         return (
           <div key={s.id}>
