@@ -155,3 +155,47 @@ textarea.b-input { resize: vertical; min-height: 40px; }
 
 .b-input.bad { border-color: #f59e0b; }
 .b-card .yt { margin-bottom: 10px; }
+
+/* ---------- text block editor ---------- */
+.rt-wrap { margin-bottom: 10px; }
+.rt-toolbar {
+  display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; margin-bottom: 8px;
+  background: #f6f8fb; border-radius: 16px;
+}
+.rt-group { display: flex; align-items: center; gap: 3px; background: #fff; border-radius: 12px; padding: 3px; box-shadow: 0 1px 3px rgba(28, 34, 51, 0.08); }
+.rt-btn {
+  min-width: 34px; height: 34px; border: 0; border-radius: 9px; background: transparent; cursor: pointer;
+  font: inherit; font-size: 0.95rem; color: var(--ink); padding: 0 6px; display: inline-flex; align-items: center; justify-content: center;
+}
+.rt-btn:hover, .rt-btn:active { background: var(--red-soft); color: var(--red); }
+.rt-size { font-weight: 800; }
+.rt-size-sm { font-size: 0.72rem; }
+.rt-size-md { font-size: 0.95rem; }
+.rt-size-lg { font-size: 1.2rem; }
+.rt-size-xl { font-size: 1.5rem; }
+.rt-label { font-size: 0.7rem; font-weight: 800; color: #6b7280; padding: 0 4px; }
+.rt-swatch { min-width: 26px; width: 26px; height: 26px; border-radius: 50%; padding: 0; border: 2px solid #fff; box-shadow: 0 0 0 1px #d6dbe4; }
+.rt-swatch:hover { transform: scale(1.12); }
+.rt-none { font-size: 0.7rem; color: #9aa3b2; background: #fff; }
+.rt-c-bg-red { background: #e53935; } .rt-c-bg-green { background: #16a34a; } .rt-c-bg-gold { background: #d97706; }
+.rt-c-bg-blue { background: #2563eb; } .rt-c-bg-purple { background: #7c3aed; } .rt-c-bg-pink { background: #db2777; }
+.rt-swatch.rt-hl-yellow, .rt-swatch.rt-hl-green, .rt-swatch.rt-hl-pink, .rt-swatch.rt-hl-blue { padding: 0; border-radius: 50%; }
+.rt-swatch.rt-hl-yellow { background: #fff1a6; } .rt-swatch.rt-hl-green { background: #c9f2d6; }
+.rt-swatch.rt-hl-pink { background: #ffd3e6; } .rt-swatch.rt-hl-blue { background: #cfe3ff; }
+.rt-clear { font-size: 0.75rem; font-weight: 800; }
+.rt-box { border-radius: 18px; padding: 14px 16px; border: 2px solid #e5e9f0; background: #fff; }
+.rt-box.tb-verse { padding-top: 30px; }
+.rt-editor { min-height: 90px; outline: none; position: relative; cursor: text; }
+.rt-editor.is-empty::before { content: attr(data-placeholder); position: absolute; inset-inline-start: 0; top: 0; color: #9aa3b2; pointer-events: none; }
+.rt-box:focus-within { border-color: var(--red); box-shadow: 0 0 0 3px var(--red-soft); }
+.rt-hint { margin: 6px 0 0; color: #b45309; font-weight: 700; }
+.box-styles { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; }
+.box-style { border: 2px solid #e5e9f0; background: #fff; border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+.box-style.tb-verse { background: #fff8e3; } .box-style.tb-green { background: #e6f8ec; } .box-style.tb-red { background: #fff0ef; } .box-style.tb-blue { background: #eaf3ff; }
+.box-style.on { border-color: var(--red); color: var(--red); }
+
+/* seven tools must fit on a phone */
+@media (max-width: 560px) {
+  .fab { max-width: calc(100vw - 16px); overflow-x: auto; padding: 6px; gap: 2px; }
+  .fab button { min-width: 47px; padding: 6px 4px; font-size: 0.62rem; }
+}

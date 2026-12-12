@@ -24,6 +24,7 @@ To change them, set `ADMIN_USERNAME` and `ADMIN_PASSWORD` on the server. Only th
 - **Sections:** each one is a separate page for students and can have a title, a description and a picture.
 - **Questions:** Multiple choice or True / False, an optional picture, points, and a *Required* switch. Click the circle next to an option (or the True/False button) to **mark the correct answer**. The builder warns you about questions with no correct answer marked.
 - **Picture blocks:** a picture with an optional caption, anywhere in a section.
+- **Text blocks (¶ Text):** formatted text anywhere in a section — **bold**, *italic*, underline, strikethrough, bullet and numbered lists, left / centre / right alignment, four text sizes, six colours and four highlight colours, plus a box style (Plain, 📜 Verse, 🎄 Green, 🎅 Red, ❄ Blue). Pasted text comes in as plain text, and the server keeps only this safe formatting.
 - Move up or down, duplicate, delete. Everything **saves automatically**.
 - **Preview** opens the week as a student sees it, even while it's closed. Submitting doesn't work while the week is closed.
 

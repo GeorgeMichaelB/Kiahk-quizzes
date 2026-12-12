@@ -1837,3 +1837,33 @@ textarea.input:focus {
     display: none;
   }
 }
+/* ---------- formatted text blocks (see components/RichText.jsx) ---------- */
+.rich { font-size: 1rem; line-height: 1.65; color: var(--ink); overflow-wrap: anywhere; }
+.rich p, .rich div, .rich li { unicode-bidi: plaintext; margin: 0 0 0.45em; } /* each line follows its own language: Arabic right, English left */
+.rich ul, .rich ol { margin: 0 0 0.45em; padding-inline-start: 1.5em; }
+.rich > :last-child, .rich li:last-child { margin-bottom: 0; }
+.rich b, .rich strong { font-weight: 800; }
+.rt-a-left { text-align: left; }
+.rt-a-center { text-align: center; }
+.rt-a-right { text-align: right; }
+.rt-c-red { color: #e53935; }
+.rt-c-green { color: #16a34a; }
+.rt-c-gold { color: #d97706; }
+.rt-c-blue { color: #2563eb; }
+.rt-c-purple { color: #7c3aed; }
+.rt-c-pink { color: #db2777; }
+.rt-hl-yellow, .rt-hl-green, .rt-hl-pink, .rt-hl-blue { border-radius: 5px; padding: 0 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.rt-hl-yellow { background: #fff1a6; }
+.rt-hl-green { background: #c9f2d6; }
+.rt-hl-pink { background: #ffd3e6; }
+.rt-hl-blue { background: #cfe3ff; }
+.rt-s-sm { font-size: 0.85rem; }
+.rt-s-lg { font-size: 1.3rem; line-height: 1.45; }
+.rt-s-xl { font-size: 1.75rem; line-height: 1.3; font-weight: 800; }
+
+/* box styles for a whole text block */
+.text-block.tb-verse { background: #fff8e3; border: 2.5px dashed #f2b33d; position: relative; padding-top: 30px; }
+.text-block.tb-verse::before { content: '❝'; position: absolute; top: 2px; inset-inline-start: 16px; font-size: 2.2rem; line-height: 1; color: #e2a12a; }
+.text-block.tb-green { background: #e6f8ec; border: 2.5px solid #9fdcb4; }
+.text-block.tb-red { background: #fff0ef; border: 2.5px solid #ffc2bf; }
+.text-block.tb-blue { background: #eaf3ff; border: 2.5px solid #b9d5ff; }

@@ -1,5 +1,5 @@
 /* Google-Forms-like quiz builder for one week. Everything saves automatically. */
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { startTransition, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useAdmin } from './AdminApp.jsx';
 import EnableSwitch from './EnableSwitch.jsx';
@@ -9,6 +9,7 @@ import { send, uploadImage, chooseImageFile } from '../../lib/api.js';
 import { toast } from '../../lib/toast.jsx';
 import { parseYouTube } from '../../lib/youtube.js';
 import YouTube from '../../components/YouTube.jsx';
+import { RichTextEditor, BOX_STYLES, isEmptyRich } from '../../components/RichText.jsx';
 
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, '0')).join('');
 const newQuestion = (type) =>
@@ -81,8 +82,11 @@ export default function Builder() {
     try {
       const saved = await send('PUT', `/api/admin/weeks/${n}`, weekRef.current);
       lastSaved.current = snapshot;
-      setContent((c) => ({ ...c, weeks: { ...c.weeks, [n]: { ...saved, enabled: c.weeks[n].enabled } } }));
-      if (JSON.stringify(weekRef.current) === snapshot) setSaveState({ text: 'All changes saved ✓', err: false });
+      // Low priority, so a save finishing while someone types never holds the typing up.
+      startTransition(() => {
+        setContent((c) => ({ ...c, weeks: { ...c.weeks, [n]: { ...saved, enabled: c.weeks[n].enabled } } }));
+        if (JSON.stringify(weekRef.current) === snapshot) setSaveState({ text: 'All changes saved ✓', err: false });
+      });
     } catch (err) {
       setSaveState({ text: 'Not saved: ' + err.message + ' — retrying…', err: true });
       timer.current = setTimeout(flush, 4000);
@@ -90,15 +94,6 @@ export default function Builder() {
       saving.current = false;
     }
   }, [n, setContent]);
-
-  // Autosave 0.7 s after the last change.
-  useEffect(() => {
-    weekRef.current = week;
-    if (JSON.stringify(week) === lastSaved.current) return;
-    setSaveState({ text: 'Saving…', err: false });
-    clearTimeout(timer.current);
-    timer.current = setTimeout(flush, 700);
-  }, [week, flush]);
 
   // Warn before closing the tab with unsaved changes; save right away when leaving the builder.
   useEffect(() => {
@@ -121,19 +116,26 @@ export default function Builder() {
     const el = document.getElementById('b-' + focusId);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      el.querySelector('textarea, input')?.focus({ preventScroll: true });
+      el.querySelector('[contenteditable], textarea, input')?.focus({ preventScroll: true });
     }
     setFocusId(null);
   }, [focusId]);
 
   /** Change the quiz: fn receives a copy it may modify. */
+  // Autosave 0.7 s after the last change. The "Saving…" status is set here, together with the change,
+  // not in an effect afterwards: a follow-up update after every keystroke made very fast typing trip
+  // React's endless-update check (error #185).
   const edit = useCallback((fn) => {
     setWeek((w) => {
       const copy = structuredClone(w);
       fn(copy);
+      weekRef.current = copy;
       return copy;
     });
-  }, []);
+    setSaveState((s) => (s.text === 'Saving…' && !s.err ? s : { text: 'Saving…', err: false }));
+    clearTimeout(timer.current);
+    timer.current = setTimeout(flush, 700);
+  }, [flush]);
 
   const sec = Math.min(current, week.sections.length - 1);
 
@@ -196,6 +198,7 @@ export default function Builder() {
         <button type="button" title="Add multiple choice question" onClick={() => addItem(newQuestion('mcq'))}><span>◉</span>MCQ</button>
         <button type="button" title="Add true / false question" onClick={() => addItem(newQuestion('tf'))}><span>✓✗</span>T / F</button>
         <button type="button" title="Add record audio question" onClick={() => addItem(newQuestion('audio'))}><span>🎤</span>Audio</button>
+        <button type="button" title="Add text (bold, colours, lists…)" onClick={() => addItem({ id: newId(), type: 'text', html: '', style: 'plain' })}><span>¶</span>Text</button>
         <button type="button" title="Add picture" onClick={async () => {
           const name = await pickAndUpload();
           if (name) addItem({ id: newId(), type: 'image', image: name, caption: '' });
@@ -263,6 +266,7 @@ function SectionEditor({ section, si, total, edit, moveItem, onActivate, onDelet
         };
         if (item.type === 'image') return <ImageItemEditor key={item.id} {...props} />;
         if (item.type === 'video') return <VideoItemEditor key={item.id} {...props} />;
+        if (item.type === 'text') return <TextItemEditor key={item.id} {...props} />;
         return <QuestionEditor key={item.id} {...props} />;
       })}
       {section.items.length === 0 && <p className="desc empty-section">Empty section — use the toolbar to add questions here.</p>}
@@ -300,6 +304,31 @@ function ImageItemEditor(props) {
       </div>
       <input className="b-input" placeholder="Caption (optional)" dir="auto" value={item.caption || ''}
         onChange={(e) => { const v = e.target.value; edit((w) => { w.sections[si].items[ii].caption = v; }); }} />
+      <div className="q-footer">
+        <span className="spacer" />
+        <ItemButtons {...props} />
+      </div>
+    </div>
+  );
+}
+
+function TextItemEditor(props) {
+  const { item, si, ii, edit } = props;
+  const change = (fn) => edit((w) => fn(w.sections[si].items[ii]));
+  const style = item.style || 'plain';
+  return (
+    <div className="card b-card" id={'b-' + item.id}>
+      <span className="section-tag">Text</span>
+      <RichTextEditor html={item.html} boxStyle={style} onChange={(html) => change((x) => { x.html = html; })} />
+      <div className="box-styles" role="radiogroup" aria-label="Box style">
+        <span className="desc">Box:</span>
+        {BOX_STYLES.map((b) => (
+          <button key={b.key} type="button" role="radio" aria-checked={style === b.key}
+            className={'box-style tb-' + b.key + (style === b.key ? ' on' : '')}
+            onClick={() => change((x) => { x.style = b.key; })}>{b.label}</button>
+        ))}
+      </div>
+      {isEmptyRich(item.html) && <p className="missing">⚠ Write some text (empty text is not shown to students).</p>}
       <div className="q-footer">
         <span className="spacer" />
         <ItemButtons {...props} />

@@ -5,11 +5,12 @@ import { Star, WeekArt, AR_WEEK, Santa, Reindeer, Holly } from '../components/Ar
 import { BackIcon } from '../components/Icons.jsx';
 import AudioRecorder from '../components/AudioRecorder.jsx';
 import YouTube from '../components/YouTube.jsx';
+import { RichText } from '../components/RichText.jsx';
 import { api, send, uploadAudio } from '../lib/api.js';
 import { toast, confetti } from '../lib/toast.jsx';
 
-/** Picture and video blocks sit between questions but are not questions. */
-const isBlock = (it) => it.type === 'image' || it.type === 'video';
+/** Picture, video and text blocks sit between questions but are not questions. */
+const isBlock = (it) => it.type === 'image' || it.type === 'video' || it.type === 'text';
 
 function QBar({ title, step, onBack }) {
   return (
@@ -289,6 +290,8 @@ function SectionPage({ section, index, total, numberBefore, answers, audio, inva
             <img className="media" src={'/uploads/' + it.image} alt={it.caption || 'Picture'} loading="lazy" />
             {it.caption && <p className="caption" dir="auto">{it.caption}</p>}
           </div>
+        ) : it.type === 'text' ? (
+          <RichText key={it.id} html={it.html} style={it.style} />
         ) : it.type === 'video' ? (
           <div className="card" key={it.id}>
             <YouTube id={it.videoId} start={it.start} title={it.caption || 'Video'} />
