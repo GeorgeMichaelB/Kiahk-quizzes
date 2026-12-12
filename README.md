@@ -116,6 +116,8 @@ Vercel shows the pages and runs the API as a function. The data goes into a free
 Free-tier limits are far more than a church class needs (Neon: 0.5 GB). The first visit after a quiet period can take a second or two while the database wakes up.
 Until the database is connected, the site shows: "The database is not connected yet…".
 
+**Check it:** open `https://<your-project>.vercel.app/api/health`. `"ok": true` with `"storage": "postgres"` means everything works. Otherwise it says what is wrong (no secrets are shown). The database address is read from `DATABASE_URL` or `POSTGRES_URL`, or from any `…_URL` variable holding a `postgres://` address, so a custom prefix chosen while connecting the database also works.
+
 ### Your own computer or a server with a disk
 
 With no `DATABASE_URL`, the app keeps its data in files. That needs a host that runs Node.js **and keeps files**:

@@ -11,7 +11,7 @@
     "prestart": "vite build"
   },
   "engines": {
-    "node": ">=20.19"
+    "node": ">=20.19 <25"
   },
   "dependencies": {
     "@vitejs/plugin-react": "^6.3.1",
